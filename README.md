@@ -28,6 +28,14 @@ Optional fields: `icon`, `badge`, `timeText`, `place`, `cost`, `bring`. For `ico
 
 The `id` may use only lowercase letters, digits and `-` (60 characters at most). Do not change an `id` after people answered, because RSVPs are matched by `id`. The database does not know the event list, so you never edit SQL for events.
 
+**Go / no-go:** every event has these optional fields. Leave them blank to show nothing.
+
+- `minGuests`: how many guests you need, not counting the host. The page shows progress, such as "3 of 8 in, decides Dec 23", and then "It's on!". Only "In" answers count. In a date vote, only the most picked day counts.
+- `decideBy`: the last day to reach the minimum, in Boise time. From the next day, a short event shows "Host is deciding". The page never cancels an event by itself.
+- `host`: the host's first name as they typed it on the page, so that their own "In" is not counted.
+- `status`: `"on"`, `"changed"` or `"cancelled"`. This overrides the count. A cancelled event stays listed, but people can no longer answer it.
+- `message`: an optional one-line note shown with `status`.
+
 **Settle a date vote:** in the event, remove `dateOptions` and add `start` and `end` (or `date`). Keep the same `id`. Existing RSVPs stay.
 
 ## What is public

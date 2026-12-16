@@ -117,9 +117,46 @@
     }
     return people;
   }
+  function cancelled(ev) {
+    return ev.status === "cancelled";
+  }
+  // For a date vote, only the most picked day counts, because a split vote is not enough for either day.
+  function goNoGo(ev) {
+    const manual = { on: "It's on!", changed: "Plans changed", cancelled: "Cancelled" }[ev.status];
+    if (manual) return { kind: ev.status, text: manual, message: ev.message || "" };
+    if (!ev.minGuests || !loaded) return null;
+
+    const host = (ev.host || "").trim().toLowerCase();
+    const going = peopleFor(ev.id).filter((p) => p.status === "in");
+    const hostIndex = host ? going.findIndex((p) => p.name.trim().toLowerCase() === host) : -1;
+    if (hostIndex !== -1) going.splice(hostIndex, 1);
+
+    let count = going.length;
+    let day = "";
+    if (isVote(ev)) {
+      const votes = ev.dateOptions.map((d) => going.filter((p) => p.votes.includes(d)).length);
+      count = Math.max(...votes);
+      if (count) day = " for " + dayText(ev.dateOptions[votes.indexOf(count)]).slice(4);
+    }
+    if (count >= ev.minGuests) return { kind: "on", text: "It's on!", message: "" };
+
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Boise" });
+    if (ev.decideBy && today > ev.decideBy) return { kind: "deciding", text: "Host is deciding", message: "" };
+    const deadline = ev.decideBy ? ", decides " + dayText(ev.decideBy).slice(4) : "";
+    return { kind: "short", text: count + " of " + ev.minGuests + " in" + day + deadline, message: "" };
+  }
+  function renderGo(box, ev) {
+    const go = goNoGo(ev);
+    box.className = "go" + (go ? " " + go.kind : "");
+    box.hidden = !go;
+    box.replaceChildren();
+    if (!go) return;
+    box.append(el("span", "go-text", go.text));
+    if (go.message) box.append(el("span", "go-message", go.message));
+  }
   function nextEvent(afterId) {
     const start = events.findIndex((ev) => ev.id === afterId) + 1;
-    return events.slice(start).concat(events.slice(0, start)).find((ev) => ev.id !== afterId && !statusOf(myAnswer(ev.id)));
+    return events.slice(start).concat(events.slice(0, start)).find((ev) => ev.id !== afterId && !cancelled(ev) && !statusOf(myAnswer(ev.id)));
   }
   // A returning guest must see the saved answer first, or a tap could overwrite it.
   function locked() {
@@ -282,7 +319,7 @@
     updateView = function () {
       const focusKey = document.activeElement && document.activeElement.dataset.key;
       const going = new Map();
-      events.forEach((ev) => peopleFor(ev.id).forEach((p) => {
+      events.filter((ev) => !cancelled(ev)).forEach((ev) => peopleFor(ev.id).forEach((p) => {
         if (p.status === "in") going.set(p.name + (p.you ? "*" : ""), p.name);
       }));
       crowd.replaceChildren(...Array.from(going.values()).slice(0, 8).map((n) => window.SPRITES.person(n)));
@@ -294,11 +331,12 @@
   }
 
   function renderQuest(box) {
-    const done = events.filter((ev) => statusOf(myAnswer(ev.id))).length;
-    const complete = events.length > 0 && done === events.length;
+    const active = events.filter((ev) => !cancelled(ev));
+    const done = active.filter((ev) => statusOf(myAnswer(ev.id))).length;
+    const complete = active.length > 0 && done === active.length;
     const bar = el("div", "quest-bar" + (complete ? " complete" : ""));
-    events.forEach((_, i) => bar.appendChild(el("span", i < done ? "on" : "")));
-    const label = el("p", "quest-label", complete ? "Quest complete!" : done + "/" + events.length + " answered");
+    active.forEach((_, i) => bar.appendChild(el("span", i < done ? "on" : "")));
+    const label = el("p", "quest-label", complete ? "Quest complete!" : done + "/" + active.length + " answered");
     box.replaceChildren(label, bar);
     if (name) {
       const player = button("player", "", () => openName());
@@ -322,6 +360,9 @@
     tile.appendChild(window.SPRITES.icon(ev.icon));
     const info = el("span", "level-info");
     info.append(titled(el("span", "level-title"), ev), el("span", "level-when", shortWhen(ev)));
+    const go = el("span");
+    renderGo(go, ev);
+    info.appendChild(go);
     const names = going.slice(0, 3).map((p) => (p.you ? "You" : p.name)).join(", ") + (going.length > 3 ? " +" + (going.length - 3) : "");
     const who = el("span", "level-who");
     going.slice(0, 3).forEach((p) => who.appendChild(window.SPRITES.person(p.name)));
@@ -329,6 +370,7 @@
     info.appendChild(who);
     link.append(tile, info);
     li.appendChild(link);
+    if (cancelled(ev)) return li;
 
     let action;
     if (failed[ev.id]) {
@@ -370,6 +412,7 @@
       if (value) facts.append(el("dt", "", label), el("dd", "", value));
     });
 
+    const go = el("p");
     const answers = el("div", "answers");
     const controls = [];
     function choice(className, text, isOn, onClick) {
@@ -406,8 +449,11 @@
       if (e.key === "Enter") note.blur();
     });
 
-    view.replaceChildren(nav, head, facts, answers, result, party, noteLabel, note);
-    if (!isVote(ev) && ((ev.start && ev.end) || ev.date)) {
+    [answers, result, noteLabel, note].forEach((node) => {
+      node.hidden = cancelled(ev);
+    });
+    view.replaceChildren(nav, head, facts, go, answers, result, party, noteLabel, note);
+    if (!cancelled(ev) && !isVote(ev) && ((ev.start && ev.end) || ev.date)) {
       view.appendChild(button("calendar", "Add to calendar", () => downloadIcs(ev)));
     }
 
@@ -420,6 +466,7 @@
       if (document.activeElement !== note) {
         note.value = drafts[ev.id] !== undefined ? drafts[ev.id] : myAnswer(ev.id).note;
       }
+      renderGo(go, ev);
       renderResult(result, ev);
       renderParty(party, ev);
     };

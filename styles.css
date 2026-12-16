@@ -96,6 +96,15 @@ button:disabled { opacity: 0.55; cursor: default; }
 .quick.mine.cant { color: var(--no); }
 .quick.retry { background: var(--no); }
 
+/* Go / no-go */
+.go { color: var(--gold); overflow-wrap: anywhere; text-wrap: balance; }
+.go.on { color: var(--go); }
+.go.deciding, .go.changed { color: var(--maybe); }
+.go.cancelled { color: var(--no); }
+.go.on .go-text, .go.changed .go-text, .go.cancelled .go-text { font: 11px/1.6 var(--pixel); }
+.go-message { display: block; color: var(--snow); }
+p.go { margin: 0 16px 16px; padding: 10px 12px; border: 3px solid currentColor; }
+
 /* Event page */
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px; color: var(--ice); }
 .back { display: flex; align-items: center; min-height: 48px; padding-right: 16px; color: var(--gold); }
