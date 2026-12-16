@@ -40,7 +40,10 @@ There is no login. Each phone keeps a random token in its browser. The database 
 
 ## Free projects can pause
 
-Supabase pauses a Free plan project that has very little database activity for a week. It sends a warning email first. The page then shows errors until you resume. To resume, sign in to the dashboard, open the project and click **Restore project**. A paused Free project can be restored for 90 days after the pause. After that you can only download the data. Rules change, so check <https://supabase.com/docs/guides/platform/free-project-pausing> if it matters.
+Supabase pauses a Free plan project that gets too few database requests over 7 days. A few requests a day is usually enough. It sends a warning email about a week before, and another when the pause happens. The page shows errors while the project is paused.
+
+To resume, open the project in the Supabase Dashboard and click **Resume project**, then confirm. You can resume a paused project for up to 1 year after the pause. Opening the project in the dashboard after the warning email counts as activity and can stop the pause. Rules change, so check <https://supabase.com/docs/guides/platform/free-project-pausing> if it matters.
+
 ## Take it all down
 
 Do these in order. Deleting is permanent.

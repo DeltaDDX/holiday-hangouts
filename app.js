@@ -65,6 +65,7 @@
     initialLoadSucceeded: false,
     loadSeq: 0,
     mutationEpoch: 0,
+    pendingRename: false,
     pendingTaps: [],
     localAnswers: Object.create(null),
     dirtyNotes: Object.create(null),
@@ -513,17 +514,20 @@
     var groups = {
       in: [],
       maybe: [],
-      cant: []
+      cant: [],
+      justNote: []
     };
 
     for (var i = 0; i < eventRows.length; i++) {
       var row = eventRows[i];
       if (row.status === "in" || row.status === "maybe" || row.status === "cant") {
         groups[row.status].push(row);
+      } else if (row.note && row.note.trim()) {
+        groups.justNote.push(row);
       }
     }
 
-    var total = groups.in.length + groups.maybe.length + groups.cant.length;
+    var total = groups.in.length + groups.maybe.length + groups.cant.length + groups.justNote.length;
     if (total === 0) {
       var empty = document.createElement("p");
       empty.className = "guest-empty";
@@ -535,7 +539,8 @@
     var order = [
       { key: "in", label: "In" },
       { key: "maybe", label: "Maybe" },
-      { key: "cant", label: "Can't" }
+      { key: "cant", label: "Can't" },
+      { key: "justNote", label: "Just a note" }
     ];
 
     for (var g = 0; g < order.length; g++) {
@@ -715,6 +720,7 @@
         }
         state.inFlightCount[eventId] = Math.max(0, (state.inFlightCount[eventId] || 1) - 1);
         state.mutationEpoch++;
+        state.pendingRename = false;
         state.cardStatus[eventId] = { type: "saved", text: "Saved" };
         announce("Saved");
         var ev = findEvent(eventId);
@@ -772,6 +778,12 @@
         setGlobalBanner("");
         syncLocalAnswersFromServer();
         renderAllCards();
+        if (state.pendingRename) {
+          var renameEventId = findExistingGuestEventId();
+          if (renameEventId && (state.inFlightCount[renameEventId] || 0) === 0) {
+            queueSave(renameEventId);
+          }
+        }
       })
       .catch(function () {
         if (seq !== state.loadSeq) {
@@ -831,6 +843,8 @@
         var existingEventId = findExistingGuestEventId();
         if (existingEventId) {
           queueSave(existingEventId);
+        } else if (state.guestId) {
+          state.pendingRename = true;
         }
       }
     });
