@@ -2,13 +2,23 @@
 // Fields:
 // - id: unique lowercase slug matching ^[a-z0-9-]{1,60}$
 // - title: event name
-// - icon: tree, gift, firework, ramen, mountain or star (pixel art in sprites.js)
+// - icon: tree, gift, firework, ramen, mountain, cigar or star (pixel art in sprites.js)
+// - badge: optional short label shown next to the title, such as "21+"
 // - start, end: local ISO strings ("YYYY-MM-DDTHH:MM") for fixed timed events
 // - date: "YYYY-MM-DD" for fixed date-only events (time TBD)
 // - dateOptions: array of "YYYY-MM-DD" strings for date-voting events
 // - timeText: optional time shown when there is no start and end, such as "TBD"
 // - place, cost, bring: optional strings (empty or missing fields are hidden)
 window.EVENTS = [
+  {
+    id: "birthday-cigars",
+    icon: "cigar",
+    title: "21st birthday cigars at V Cut",
+    badge: "21+",
+    start: "2026-12-21T19:00",
+    end: "2026-12-21T21:00",
+    place: "V Cut, Nampa"
+  },
   {
     id: "indian-creek-plaza",
     icon: "tree",

@@ -52,6 +52,12 @@
     return token;
   }
 
+  function titled(node, ev) {
+    node.textContent = ev.title;
+    if (ev.badge) node.append(" ", el("span", "badge", ev.badge));
+    return node;
+  }
+
   // ---------- Dates ----------
 
   function dayText(date) {
@@ -315,7 +321,7 @@
     const tile = el("span", "tile");
     tile.appendChild(window.SPRITES.icon(ev.icon));
     const info = el("span", "level-info");
-    info.append(el("span", "level-title", ev.title), el("span", "level-when", shortWhen(ev)));
+    info.append(titled(el("span", "level-title"), ev), el("span", "level-when", shortWhen(ev)));
     const names = going.slice(0, 3).map((p) => (p.you ? "You" : p.name)).join(", ") + (going.length > 3 ? " +" + (going.length - 3) : "");
     const who = el("span", "level-who");
     going.slice(0, 3).forEach((p) => who.appendChild(window.SPRITES.person(p.name)));
@@ -357,7 +363,7 @@
     const head = el("header", "event-head");
     const tile = el("span", "tile big");
     tile.appendChild(window.SPRITES.icon(ev.icon));
-    head.append(tile, el("h1", "", ev.title));
+    head.append(tile, titled(el("h1"), ev));
 
     const facts = el("dl", "facts");
     [["When", whenText(ev)], ["Time", ev.timeText], ["Where", ev.place], ["Cost", ev.cost], ["Bring", ev.bring]].forEach(([label, value]) => {

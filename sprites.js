@@ -24,6 +24,7 @@
     firework: [".....Y......", ".R...Y...R..", "..R..Y..R...", "...R...R....", ".....W......", "CCC.WWW.CCC.", ".....W......", "...R...R....", "..R..Y..R...", ".R...Y...R..", ".....Y......", "............"],
     ramen: ["........NN..", "..W....NN...", "...W..NN.W..", "..W..NN.W...", "....NN...W..", "..YYNNYYYY..", ".YYWWYYGGYY.", "RRRRRRRRRRRR", ".RRWRRWRRWR.", ".RRRRRRRRRR.", "..DDDDDDDD..", "...WWWWWW..."],
     mountain: [".....WW.....", "....WWWW....", "....WCWW....", "...CWCCWC...", "...CCCCCC...", "..CCCCCCCC..", "..CCCCCCCCW.", ".CCCCCCCCWWW", ".CCCCCCCCCWC", "CCCCCCCCCCCC", "WWWWWWWWWWWW", "WWWWWWWWWWWW"],
+    cigar: ["..A.........", "...A..A.....", "..A..A......", ".A....A.....", "..A..A......", "............", ".ONNNNNYYNN.", "RONNNNNRRNNN", "RONNNNNRRNNN", ".ONNNNNYYNN.", "............", "............"],
     star: [".....YY.....", ".....YY.....", "....YYYY....", "....YYYY....", "YYYYYYYYYYYY", ".YYYKYYKYYY.", "..YYKYYKYY..", "...YYYYYY...", "...YYYYYY...", "..YYYYYYYY..", "..YYY..YYY..", ".YY......YY."]
   };
 
