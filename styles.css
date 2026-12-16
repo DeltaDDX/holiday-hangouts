@@ -156,6 +156,11 @@ dialog { width: min(340px, calc(100vw - 32px)); padding: 20px; background: var(-
 dialog::backdrop { background: rgba(8, 11, 30, 0.8); }
 dialog form { display: grid; gap: 12px; }
 dialog h2 { font: 14px/1.5 var(--pixel); }
+#same-person { display: grid; gap: 14px; }
+#same-heading:focus { outline: none; }
+#same-list { display: grid; gap: 14px; max-height: 45vh; overflow-y: auto; }
+.same-guest { display: grid; gap: 10px; padding: 12px; border: 3px solid var(--line); }
+.other { min-height: 48px; background: none; border: 3px solid var(--line); }
 .plain { min-height: 44px; background: none; border: 0; }
 
 .snow { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }

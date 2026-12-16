@@ -45,6 +45,13 @@
       <button type="submit" class="next">OK</button>
       <button type="button" id="name-cancel" class="plain">Cancel</button>
     </form>
+    <div id="same-person" hidden>
+      <h2 id="same-heading" tabindex="-1"></h2>
+      <p class="hint">Someone with this name already answered:</p>
+      <div id="same-list"></div>
+      <p id="same-error" class="error" role="alert" hidden></p>
+      <button type="button" id="same-no" class="other">No, I'm someone else</button>
+    </div>
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>

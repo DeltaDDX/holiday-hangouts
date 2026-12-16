@@ -42,7 +42,7 @@ The `id` may use only lowercase letters, digits and `-` (60 characters at most).
 
 Anyone with the page can read every RSVP: name, answer (in, maybe, can't), note, date votes, a random guest id and the time of the last change. Do not put private details in notes. The keys in `config.js` are public by design. They can read and call the save function only. They cannot edit, delete or read the private token table.
 
-There is no login. Each phone keeps a random token in its browser. The database stores only a hash of it. Someone who clears their browser data, or uses a new phone, will save as a new guest. Anyone with the link can add an RSVP under any name. The database stops at 500 guests and 60 events per guest.
+There is no login. Each browser keeps a random token, and the database stores only a hash of it. When someone types a name that is already on the list, from a browser with no answers yet, the page asks if they are the same person. "Yes" lets that browser change the existing answers, and the first browser keeps working too. "No" adds a new guest with the same name. **This trusts the person's word:** anyone with the link can say yes to a friend's name and change that friend's answers. The database stops at 500 browsers and 60 events per guest.
 
 ## Fix or delete a wrong RSVP
 

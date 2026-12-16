@@ -7,9 +7,11 @@ revoke all on schema private from public, anon, authenticated;
 
 create table if not exists private.guests (
   token_hash bytea primary key,
-  guest_id   uuid not null unique default gen_random_uuid(),
+  guest_id   uuid not null default gen_random_uuid(),
   created_at timestamptz not null default now()
 );
+-- One guest can have several devices (see claim_guest).
+alter table private.guests drop constraint if exists guests_guest_id_key;
 alter table private.guests enable row level security;
 revoke all on private.guests from public, anon, authenticated;
 
@@ -131,3 +133,48 @@ $$;
 
 revoke execute on function public.save_rsvp(text, text, text, text, text, text[]) from public, anon, authenticated;
 grant execute on function public.save_rsvp(text, text, text, text, text, text[]) to anon, authenticated;
+
+-- Lets a new device continue as an existing guest after the person confirms "that's me".
+-- There is no login, so this trusts the answer: anyone who gives the same name can do it.
+create or replace function public.claim_guest(p_token text, p_guest_id uuid, p_name text) returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  c_max_devices constant int := 500;
+  v_hash    bytea;
+  v_current uuid;
+begin
+  if p_token is null or p_token !~ '^[0-9a-f]{64}$' then
+    raise exception 'Invalid token' using errcode = '22023';
+  end if;
+  if not exists (
+    select 1 from public.rsvps r
+    where r.guest_id = p_guest_id and pg_catalog.lower(r.name) = pg_catalog.lower(pg_catalog.btrim(p_name))
+  ) then
+    raise exception 'No guest with that name' using errcode = '22023';
+  end if;
+
+  v_hash := pg_catalog.sha256(pg_catalog.convert_to(p_token, 'UTF8'));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('holiday-rsvp-guests'));
+  select g.guest_id into v_current from private.guests g where g.token_hash = v_hash;
+
+  if v_current = p_guest_id then
+    return p_guest_id;
+  end if;
+  if exists (select 1 from public.rsvps r where r.guest_id = v_current) then
+    raise exception 'This device already has answers' using errcode = '22023';
+  end if;
+  if v_current is null and (select pg_catalog.count(*) from private.guests) >= c_max_devices then
+    raise exception 'Too many guests' using errcode = '22023';
+  end if;
+
+  insert into private.guests (token_hash, guest_id) values (v_hash, p_guest_id)
+  on conflict (token_hash) do update set guest_id = excluded.guest_id;
+  return p_guest_id;
+end;
+$$;
+
+revoke execute on function public.claim_guest(text, uuid, text) from public, anon, authenticated;
+grant execute on function public.claim_guest(text, uuid, text) to anon, authenticated;

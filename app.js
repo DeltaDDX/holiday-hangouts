@@ -246,15 +246,20 @@
     afterName = action || null;
     nameInput.value = name;
     nameError.hidden = true;
+    byId("name-form").hidden = false;
+    byId("same-person").hidden = true;
     dialog.showModal();
   }
   function setStatus(ev, status) {
     withName(() => change(ev.id, status === "cant" ? { status, date_votes: [] } : { status }));
   }
   function toggleDate(ev, date) {
+    // Decide before the name step, because continuing as a returning guest can change the answer.
+    const adding = !myAnswer(ev.id).date_votes.includes(date);
     withName(() => {
       const mine = myAnswer(ev.id);
-      const votes = mine.date_votes.includes(date) ? mine.date_votes.filter((d) => d !== date) : mine.date_votes.concat(date);
+      const others = mine.date_votes.filter((d) => d !== date);
+      const votes = adding ? others.concat(date) : others;
       const status = mine.status === "maybe" ? "maybe" : votes.length ? "in" : null;
       change(ev.id, { status, date_votes: votes });
     });
@@ -268,7 +273,7 @@
     withName(() => change(id, {}));
   }
 
-  byId("name-form").addEventListener("submit", (e) => {
+  byId("name-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const value = nameInput.value.trim();
     if (!value || value.length > 30 || /[0-9@]/.test(value)) {
@@ -277,6 +282,21 @@
       nameInput.focus();
       return;
     }
+    // Only a device without answers of its own can turn out to be a returning guest.
+    const hasAnswers = rows.some((r) => r.guest_id === guestId);
+    if (!hasAnswers && value !== name) {
+      if (!loaded) await load();
+      if (!dialog.open) return;
+      const matches = guestsNamed(value);
+      if (matches.length) {
+        askSamePerson(value, matches);
+        return;
+      }
+    }
+    finishName(value);
+  });
+
+  function finishName(value) {
     const renamed = name && name !== value;
     name = value;
     store(KEYS.name, name);
@@ -290,7 +310,55 @@
       if (row) change(row.event_id, {}); // The server renames the other rows too.
     }
     updateView();
-  });
+  }
+
+  function guestsNamed(value) {
+    const guests = new Map();
+    rows.filter((r) => r.name.toLowerCase() === value.toLowerCase()).forEach((r) => {
+      guests.set(r.guest_id, (guests.get(r.guest_id) || []).concat(r));
+    });
+    return Array.from(guests.values());
+  }
+
+  function askSamePerson(value, matches) {
+    byId("name-form").hidden = true;
+    byId("same-person").hidden = false;
+    byId("same-error").hidden = true;
+    byId("same-heading").textContent = "Are you the same " + value + "?";
+    byId("same-list").replaceChildren(...matches.map((answers) => {
+      const box = el("div", "same-guest");
+      const list = el("ul");
+      events.forEach((ev) => {
+        const row = answers.find((r) => r.event_id === ev.id);
+        if (row) list.appendChild(el("li", "", ev.title + ": " + (STATUS_LABEL[statusOf(row)] || "note only")));
+      });
+      const yes = button("next", "Yes, that's me", () => continueAs(answers[0], yes));
+      box.append(list, yes);
+      return box;
+    }));
+    byId("same-no").onclick = () => finishName(value);
+    byId("same-heading").focus();
+  }
+
+  async function continueAs(row, yes) {
+    yes.disabled = true;
+    let result;
+    try {
+      result = await client.rpc("claim_guest", { p_token: token, p_guest_id: row.guest_id, p_name: row.name });
+    } catch (error) {
+      result = { error };
+    }
+    yes.disabled = false;
+    if (result.error) {
+      byId("same-error").textContent = "That didn't work. Check your connection and try again.";
+      byId("same-error").hidden = false;
+      return;
+    }
+    guestId = row.guest_id;
+    store(KEYS.guestId, guestId);
+    finishName(row.name);
+  }
+
   byId("name-cancel").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
     afterName = null;
@@ -345,6 +413,11 @@
       player.setAttribute("aria-label", "Playing as " + name + ". Change name");
       player.append(window.SPRITES.person(name), el("span", "", name));
       box.appendChild(player);
+    } else {
+      const enter = button("player", "Enter name", () => openName());
+      enter.dataset.key = "player";
+      enter.disabled = !client;
+      box.appendChild(enter);
     }
   }
 
