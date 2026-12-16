@@ -93,6 +93,8 @@
   let loadSeq = 0;
   let epoch = 0;
   let afterName = null;
+  let cancelName = null;
+  let checkingName = false;
   let updateView = function () {};
   const local = {}; // Answers that the server has not confirmed yet. They win over server rows.
   const busy = {};
@@ -238,12 +240,41 @@
 
   // ---------- Actions ----------
 
-  function withName(action) {
-    if (name) action();
-    else openName(action);
+  function needsNameCheck(value) {
+    return !rows.some((r) => r.guest_id === guestId) &&
+      !Object.keys(local).length && !read(otherGuestKey(value));
   }
-  function openName(action) {
+  function otherGuestKey(value) {
+    return "holiday_rsvp_other_guest:" + value.toLowerCase();
+  }
+  async function withName(action, onCancel) {
+    if (dialog.open || checkingName) return;
+    if (!name) {
+      openName(action, onCancel);
+      return;
+    }
+    if (needsNameCheck(name)) {
+      if (!loaded) {
+        checkingName = true;
+        await load();
+        checkingName = false;
+        if (!loaded) return;
+      }
+      const matches = needsNameCheck(name) ? guestsNamed(name) : [];
+      if (matches.length) {
+        afterName = action;
+        cancelName = onCancel;
+        askSamePerson(name, matches);
+        return;
+      }
+    }
+    action();
+  }
+  function openName(action, onCancel) {
+    if (dialog.open || checkingName) return;
     afterName = action || null;
+    cancelName = onCancel;
+    dialog.setAttribute("aria-labelledby", "name-heading");
     nameInput.value = name;
     nameError.hidden = true;
     byId("name-form").hidden = false;
@@ -274,7 +305,10 @@
       delete drafts[id];
       return;
     }
-    withName(() => change(id, {}));
+    withName(() => change(id, {}), () => {
+      delete drafts[id];
+      updateView();
+    });
   }
 
   byId("name-form").addEventListener("submit", async (e) => {
@@ -286,12 +320,15 @@
       nameInput.focus();
       return;
     }
-    // Only a device without answers of its own can turn out to be a returning guest.
-    const hasAnswers = rows.some((r) => r.guest_id === guestId);
-    if (!hasAnswers && value !== name) {
+    if (needsNameCheck(value)) {
       if (!loaded) await load();
       if (!dialog.open) return;
-      const matches = guestsNamed(value);
+      if (!loaded) {
+        nameError.textContent = "Can't reach the guest list. Try again.";
+        nameError.hidden = false;
+        return;
+      }
+      const matches = needsNameCheck(value) ? guestsNamed(value) : [];
       if (matches.length) {
         askSamePerson(value, matches);
         return;
@@ -306,6 +343,7 @@
     store(KEYS.name, name);
     const action = afterName;
     afterName = null;
+    cancelName = null;
     dialog.close();
     if (action) {
       action();
@@ -328,6 +366,7 @@
     byId("name-form").hidden = true;
     byId("same-person").hidden = false;
     byId("same-error").hidden = true;
+    dialog.setAttribute("aria-labelledby", "same-heading");
     byId("same-heading").textContent = "Are you the same " + value + "?";
     byId("same-list").replaceChildren(...matches.map((answers) => {
       const box = el("div", "same-guest");
@@ -340,7 +379,11 @@
       box.append(list, yes);
       return box;
     }));
-    byId("same-no").onclick = () => finishName(value);
+    byId("same-no").onclick = () => {
+      store(otherGuestKey(value), "yes");
+      finishName(value);
+    };
+    if (!dialog.open) dialog.showModal();
     byId("same-heading").focus();
   }
 
@@ -353,6 +396,7 @@
       result = { error };
     }
     yes.disabled = false;
+    if (!dialog.open || !yes.isConnected) return;
     if (result.error) {
       byId("same-error").textContent = "That didn't work. Check your connection and try again.";
       byId("same-error").hidden = false;
@@ -364,8 +408,14 @@
   }
 
   byId("name-cancel").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => {
+  function clearPendingName() {
     afterName = null;
+    if (cancelName) cancelName();
+    cancelName = null;
+  }
+  dialog.addEventListener("cancel", clearPendingName);
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) clearPendingName();
   });
 
   function banner(text, retry) {

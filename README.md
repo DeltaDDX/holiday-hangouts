@@ -63,3 +63,15 @@ Do these in order. Deleting is permanent.
 1. GitHub: **Settings > Pages**, set the source to **None** (or unpublish the site). The page goes offline.
 2. Supabase: **Project Settings > General > Delete project**. All RSVPs are lost. Export the `rsvps` table first from **Table Editor** if you want a copy.
 3. GitHub: **Settings > General > Danger Zone**. Choose **Archive this repository** to keep the code read-only, or **Delete this repository** to remove it for good.
+
+## Tests
+
+Use Node.js 20 or later and an installed Chrome or Edge browser.
+
+```sh
+cd tests
+npm install
+npm test
+```
+
+The tests run the page at mobile width against a local PostgreSQL database in PGlite. They download the page's pinned Supabase JavaScript client from jsDelivr and use local test data.
