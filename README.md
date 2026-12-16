@@ -12,6 +12,10 @@ A small RSVP page for the winter break hangouts. Plain HTML, CSS and JS. No buil
 
 **Never paste the secret key or the `service_role` key.** Both give full access to the database and `config.js` is public. Only the publishable or anon key belongs there.
 
+## How the page works
+
+The landing page sums up every event and who is going. Each event also has its own page, with a link you can share, such as `.../holiday-hangouts/#new-years-eve` (the part after `#` is the event `id`). A date vote counts as "in". Each person's pixel character comes from their first name. The pixel art is in `sprites.js`, and the fonts in `fonts/` use the SIL Open Font License.
+
 ## Edit events
 
 Events live in `events.js`. Each event needs an `id` and a `title`. Add one date field set:
@@ -20,7 +24,7 @@ Events live in `events.js`. Each event needs an `id` and a `title`. Add one date
 - `date`: a day with the time still open, like `"2027-01-02"`.
 - `dateOptions`: a list of days to vote on, like `["2026-12-26", "2026-12-28"]`.
 
-Optional fields: `timeText`, `place`, `cost`, `bring`. An empty or missing field is hidden.
+Optional fields: `icon`, `timeText`, `place`, `cost`, `bring`. For `icon`, use `tree`, `gift`, `firework`, `ramen`, `mountain` or `star`. An empty or missing field is hidden.
 
 The `id` may use only lowercase letters, digits and `-` (60 characters at most). Do not change an `id` after people answered, because RSVPs are matched by `id`. The database does not know the event list, so you never edit SQL for events.
 

@@ -5,74 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <title>Winter Break Hangouts</title>
+  <meta name="theme-color" content="#10163a">
+  <title>Holiday Hangouts</title>
+  <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="snow-layer" aria-hidden="true">
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
-    <span class="flake"></span>
+  <div class="snow" aria-hidden="true">
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
+    <i></i>
   </div>
 
-  <main class="page">
-    <header class="hero">
-      <p class="hero-season">Dec 23 – Jan 6</p>
-      <h1>Winter Break Hangouts</h1>
-      <p class="hero-sub">Tap what works for you. Change your answer anytime.</p>
-    </header>
+  <div id="banner" class="banner" role="status" hidden>
+    <span id="banner-text"></span>
+    <button type="button" id="banner-retry" hidden>Try again</button>
+  </div>
 
-    <section class="name-panel" aria-labelledby="name-heading">
-      <div class="name-header">
-        <h2 id="name-heading">Your name</h2>
-        <button type="button" id="edit-name-btn" class="text-btn" hidden>Change</button>
-      </div>
+  <main id="view"></main>
+  <p class="privacy">Anyone with the link can see names and notes.</p>
+  <div id="live" class="sr-only" aria-live="polite"></div>
 
-      <div id="name-display" class="name-display" hidden>
-        <span class="name-badge">Answering as <strong id="current-name-text"></strong></span>
-      </div>
-
-      <form id="name-form" class="name-form" novalidate>
-        <div class="name-input-row">
-          <label for="name-input" class="sr-only">First name</label>
-          <input
-            id="name-input"
-            type="text"
-            maxlength="30"
-            autocomplete="given-name"
-            placeholder="First name"
-            required
-          >
-          <button type="submit" id="save-name-btn" class="primary-btn">Save</button>
-        </div>
-        <p id="name-error" class="field-error" role="alert" hidden></p>
-      </form>
-
-      <p class="privacy-note">Anyone with the link can see this page, names and notes, so use a first name only.</p>
-    </section>
-
-    <div id="global-banner" class="banner" role="status" hidden>
-      <span id="global-banner-text"></span>
-      <button type="button" id="global-retry-btn" class="secondary-btn" hidden>Try again</button>
-    </div>
-
-    <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-
-    <section id="events-list" class="events-list" aria-label="Events"></section>
-  </main>
+  <dialog id="name-dialog" aria-labelledby="name-heading">
+    <form id="name-form" novalidate>
+      <h2 id="name-heading">Who's playing?</h2>
+      <label for="name-input">First name</label>
+      <input id="name-input" type="text" maxlength="30" autocomplete="given-name" enterkeyhint="go">
+      <p id="name-error" class="error" role="alert" hidden></p>
+      <p class="hint">Anyone with the link can see names and notes, so use a first name only.</p>
+      <button type="submit" class="next">OK</button>
+      <button type="button" id="name-cancel" class="plain">Cancel</button>
+    </form>
+  </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
   <script src="config.js"></script>
   <script src="events.js"></script>
+  <script src="sprites.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

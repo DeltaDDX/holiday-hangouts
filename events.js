@@ -2,14 +2,16 @@
 // Fields:
 // - id: unique lowercase slug matching ^[a-z0-9-]{1,60}$
 // - title: event name
+// - icon: tree, gift, firework, ramen, mountain or star (pixel art in sprites.js)
 // - start, end: local ISO strings ("YYYY-MM-DDTHH:MM") for fixed timed events
 // - date: "YYYY-MM-DD" for fixed date-only events (time TBD)
 // - dateOptions: array of "YYYY-MM-DD" strings for date-voting events
-// - timeText: optional display text when time is TBD
+// - timeText: optional time shown when there is no start and end, such as "TBD"
 // - place, cost, bring: optional strings (empty or missing fields are hidden)
 window.EVENTS = [
   {
     id: "indian-creek-plaza",
+    icon: "tree",
     title: "Indian Creek Plaza hangout",
     start: "2026-12-23T18:00",
     end: "2026-12-23T21:00",
@@ -17,13 +19,15 @@ window.EVENTS = [
   },
   {
     id: "clubhouse-christmas",
+    icon: "gift",
     title: "Clubhouse Christmas party",
     dateOptions: ["2026-12-26", "2026-12-28"],
-    timeText: "Time TBD",
+    timeText: "TBD",
     place: "Location sent by text"
   },
   {
     id: "new-years-eve",
+    icon: "firework",
     title: "New Year's Eve hangout",
     start: "2026-12-31T20:00",
     end: "2027-01-01T00:30",
@@ -31,16 +35,18 @@ window.EVENTS = [
   },
   {
     id: "dinner-anime-night",
+    icon: "ramen",
     title: "Hands-on dinner + anime night",
     date: "2027-01-02",
-    timeText: "Time TBD",
+    timeText: "TBD",
     place: "Location sent by text"
   },
   {
     id: "bogus-basin",
+    icon: "mountain",
     title: "Bogus Basin snowboarding",
     dateOptions: ["2027-01-04", "2027-01-06"],
-    timeText: "Time TBD",
+    timeText: "TBD",
     place: "Bogus Basin"
   }
 ];
