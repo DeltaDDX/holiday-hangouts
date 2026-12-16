@@ -105,6 +105,10 @@ button:disabled { opacity: 0.55; cursor: default; }
 .go-message { display: block; color: var(--snow); }
 p.go { margin: 0 16px 16px; padding: 10px 12px; border: 3px solid currentColor; }
 
+/* A selected answer shows an x, because tapping it again removes it. */
+.quick.mine { display: block; }
+.quick.mine::after, .choice[aria-pressed="true"]::after { content: " x"; content: " x" / ""; }
+
 /* Event page */
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px; color: var(--ice); }
 .back { display: flex; align-items: center; min-height: 48px; padding-right: 16px; color: var(--gold); }

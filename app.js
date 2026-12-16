@@ -251,7 +251,11 @@
     dialog.showModal();
   }
   function setStatus(ev, status) {
-    withName(() => change(ev.id, status === "cant" ? { status, date_votes: [] } : { status }));
+    if (statusOf(myAnswer(ev.id)) === status) removeAnswer(ev);
+    else withName(() => change(ev.id, status === "cant" ? { status, date_votes: [] } : { status }));
+  }
+  function removeAnswer(ev) {
+    change(ev.id, { status: null, date_votes: [] }); // The note stays.
   }
   function toggleDate(ev, date) {
     // Decide before the name step, because continuing as a returning guest can change the answer.
@@ -314,7 +318,7 @@
 
   function guestsNamed(value) {
     const guests = new Map();
-    rows.filter((r) => r.name.toLowerCase() === value.toLowerCase()).forEach((r) => {
+    rows.filter((r) => r.name.toLowerCase() === value.toLowerCase() && (statusOf(r) || r.note)).forEach((r) => {
       guests.set(r.guest_id, (guests.get(r.guest_id) || []).concat(r));
     });
     return Array.from(guests.values());
@@ -449,9 +453,8 @@
     if (failed[ev.id]) {
       action = button("quick retry", "Not saved. Retry", () => save(ev.id));
     } else if (mine) {
-      action = el("a", "quick mine " + mine, STATUS_LABEL[mine]);
-      action.href = "#" + ev.id;
-      action.setAttribute("aria-label", "Your answer: " + STATUS_LABEL[mine] + ". Change");
+      action = button("quick mine " + mine, STATUS_LABEL[mine], () => removeAnswer(ev));
+      action.setAttribute("aria-label", "Your answer for " + ev.title + ": " + STATUS_LABEL[mine] + ". Remove");
     } else if (isVote(ev)) {
       action = el("a", "quick", "Pick day");
       action.href = "#" + ev.id;

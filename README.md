@@ -14,7 +14,7 @@ A small RSVP page for the winter break hangouts. Plain HTML, CSS and JS. No buil
 
 ## How the page works
 
-The landing page sums up every event and who is going. Each event also has its own page, with a link you can share, such as `.../holiday-hangouts/#new-years-eve` (the part after `#` is the event `id`). A date vote counts as "in". Each person's pixel character comes from their first name. The pixel art is in `sprites.js`, and the fonts in `fonts/` use the SIL Open Font License.
+The landing page sums up every event and who is going. Each event also has its own page, with a link you can share, such as `.../holiday-hangouts/#new-years-eve` (the part after `#` is the event `id`). A date vote counts as "in". Tapping a selected answer again removes it, but keeps the note. Each person's pixel character comes from their first name. The pixel art is in `sprites.js`, and the fonts in `fonts/` use the SIL Open Font License.
 
 ## Edit events
 
