@@ -1,0 +1,50 @@
+# Holiday RSVP page
+
+A small RSVP page for the winter break hangouts. Plain HTML, CSS and JS. No build step. GitHub Pages serves it and a free Supabase project stores the answers.
+
+## Set up
+
+1. Create a free project at <https://supabase.com/dashboard>.
+2. Open **SQL Editor**, paste all of `supabase.sql`, and run it once. Running it again is safe and keeps data.
+3. Open **Project Settings > API Keys** (or click **Connect** at the top of the dashboard). Copy the **Project URL** and the **publishable** key (starts with `sb_publishable_`). Older projects show a **legacy anon** key instead. That works too.
+4. Paste both into `config.js`.
+5. On GitHub open **Settings > Pages**. Under **Build and deployment** pick **Deploy from a branch**, branch `main`, folder `/ (root)`, then save. The page URL appears after a minute or two.
+
+**Never paste the secret key or the `service_role` key.** Both give full access to the database and `config.js` is public. Only the publishable or anon key belongs there.
+
+## Edit events
+
+Events live in `events.js`. Each event needs an `id` and a `title`. Add one date field set:
+
+- `start` and `end`: local Boise time, like `"2026-12-23T18:00"`.
+- `date`: a day with the time still open, like `"2027-01-02"`.
+- `dateOptions`: a list of days to vote on, like `["2026-12-26", "2026-12-28"]`.
+
+Optional fields: `timeText`, `place`, `cost`, `bring`. An empty or missing field is hidden.
+
+The `id` may use only lowercase letters, digits and `-` (60 characters at most). Do not change an `id` after people answered, because RSVPs are matched by `id`. The database does not know the event list, so you never edit SQL for events.
+
+**Settle a date vote:** in the event, remove `dateOptions` and add `start` and `end` (or `date`). Keep the same `id`. Existing RSVPs stay.
+
+## What is public
+
+Anyone with the page can read every RSVP: name, answer (in, maybe, can't), note, date votes, a random guest id and the time of the last change. Do not put private details in notes. The keys in `config.js` are public by design. They can read and call the save function only. They cannot edit, delete or read the private token table.
+
+There is no login. Each phone keeps a random token in its browser. The database stores only a hash of it. Someone who clears their browser data, or uses a new phone, will save as a new guest. Anyone with the link can add an RSVP under any name. The database stops at 500 guests and 60 events per guest.
+
+## Fix or delete a wrong RSVP
+
+1. Open your project in Supabase and go to **Table Editor > rsvps**.
+2. Edit a cell, or select the row and delete it. The dashboard bypasses the page rules.
+3. To remove all of one person's answers, filter by `guest_id` and delete those rows.
+
+## Free projects can pause
+
+Supabase pauses a Free plan project that has very little database activity for a week. It sends a warning email first. The page then shows errors until you resume. To resume, sign in to the dashboard, open the project and click **Restore project**. A paused Free project can be restored for 90 days after the pause. After that you can only download the data. Rules change, so check <https://supabase.com/docs/guides/platform/free-project-pausing> if it matters.
+## Take it all down
+
+Do these in order. Deleting is permanent.
+
+1. GitHub: **Settings > Pages**, set the source to **None** (or unpublish the site). The page goes offline.
+2. Supabase: **Project Settings > General > Delete project**. All RSVPs are lost. Export the `rsvps` table first from **Table Editor** if you want a copy.
+3. GitHub: **Settings > General > Danger Zone**. Choose **Archive this repository** to keep the code read-only, or **Delete this repository** to remove it for good.
