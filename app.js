@@ -72,13 +72,17 @@
     return Array.isArray(ev.dateOptions) && ev.dateOptions.length > 0;
   }
   function whenText(ev) {
-    if (isVote(ev)) return ev.dateOptions.map(dayText).join(" or ");
+    if (isVote(ev)) return dateList(ev.dateOptions.map(dayText));
     if (ev.start && ev.end) return dayText(ev.start.split("T")[0]) + ", " + timeText(ev.start) + " to " + timeText(ev.end);
     return ev.date ? dayText(ev.date) : "";
   }
 
+  function dateList(labels) {
+    return new Intl.ListFormat("en-US", { type: "disjunction" }).format(labels);
+  }
+
   function shortWhen(ev) {
-    if (isVote(ev)) return ev.dateOptions.map((d) => dayText(d).slice(4)).join(" or ");
+    if (isVote(ev)) return dateList(ev.dateOptions.map((d) => dayText(d).slice(4)));
     return ev.start ? dayText(ev.start.split("T")[0]) + ", " + timeText(ev.start) : whenText(ev);
   }
 
@@ -102,22 +106,29 @@
   const drafts = {}; // Typed notes that are not saved yet.
 
   function myAnswer(id) {
-    const row = local[id] || rows.find((r) => r.event_id === id && guestId && r.guest_id === guestId);
-    return { status: (row && row.status) || null, note: (row && row.note) || "", date_votes: (row && row.date_votes) || [] };
+    return local[id] || rows.find((r) => r.event_id === id && guestId && r.guest_id === guestId) ||
+      { status: null, note: "", date_votes: [], choice: "" };
   }
-  // A date vote without a status counts as "in".
-  function statusOf(answer) {
-    return answer.status || (answer.date_votes.length ? "in" : null);
+  function dateVotes(ev, answer) {
+    return isVote(ev) ? answer.date_votes.filter((date) => ev.dateOptions.includes(date)) : [];
   }
-  function peopleFor(id) {
-    const people = rows
-      .filter((r) => r.event_id === id && !(guestId && r.guest_id === guestId))
-      .map((r) => ({ name: r.name, status: statusOf(r), note: r.note, votes: r.date_votes, you: false }));
-    const mine = myAnswer(id);
-    if (name && (statusOf(mine) || mine.note)) {
-      people.unshift({ name, status: statusOf(mine), note: mine.note, votes: mine.date_votes, you: true });
-    }
-    return people;
+  // A current date vote without a status counts as "in".
+  function statusOf(ev, answer) {
+    return answer.status || (dateVotes(ev, answer).length ? "in" : null);
+  }
+  function otherAnswers(ev) {
+    return rows.filter((r) => r.event_id === ev.id && !(guestId && r.guest_id === guestId));
+  }
+  function peopleFor(ev) {
+    const people = otherAnswers(ev);
+    if (name) people.unshift({ ...myAnswer(ev.id), name, you: true });
+    return people.map((answer) => ({
+      name: answer.name, status: statusOf(ev, answer), note: answer.note,
+      votes: dateVotes(ev, answer), you: answer.you
+    })).filter((p) => p.status || p.note);
+  }
+  function pickedOption(ev, answer) {
+    return ev.poll && ev.poll.options.find((option) => option.id === answer.choice);
   }
   function cancelled(ev) {
     return ev.status === "cancelled";
@@ -129,7 +140,7 @@
     if (!ev.minGuests || !loaded) return null;
 
     const host = (ev.host || "").trim().toLowerCase();
-    const going = peopleFor(ev.id).filter((p) => p.status === "in");
+    const going = peopleFor(ev).filter((p) => p.status === "in");
     const hostIndex = host ? going.findIndex((p) => p.name.trim().toLowerCase() === host) : -1;
     if (hostIndex !== -1) going.splice(hostIndex, 1);
 
@@ -158,7 +169,7 @@
   }
   function nextEvent(afterId) {
     const start = events.findIndex((ev) => ev.id === afterId) + 1;
-    return events.slice(start).concat(events.slice(0, start)).find((ev) => ev.id !== afterId && !cancelled(ev) && !statusOf(myAnswer(ev.id)));
+    return events.slice(start).concat(events.slice(0, start)).find((ev) => ev.id !== afterId && !cancelled(ev) && !statusOf(ev, myAnswer(ev.id)));
   }
   // A returning guest must see the saved answer first, or a tap could overwrite it.
   function locked() {
@@ -174,7 +185,7 @@
     if (!loaded) banner("Loading...");
     let result;
     try {
-      result = await client.from("rsvps").select("guest_id, event_id, name, status, note, date_votes");
+      result = await client.from("rsvps").select("guest_id, event_id, name, status, note, date_votes, choice");
     } catch (error) {
       result = { error };
     }
@@ -194,7 +205,10 @@
   function change(id, changes) {
     const draft = drafts[id];
     const note = draft === undefined ? {} : { note: draft.trim() };
-    local[id] = Object.assign(myAnswer(id), note, changes);
+    const answer = myAnswer(id);
+    local[id] = Object.assign({}, answer, note, changes, {
+      choicePending: Boolean(answer.choicePending || Object.hasOwn(changes, "choice"))
+    });
     save(id);
   }
 
@@ -212,7 +226,7 @@
       let result;
       try {
         result = await client.rpc("save_rsvp", {
-          p_token: token, p_event_id: id, p_name: name, p_status: sent.status, p_note: sent.note, p_date_votes: sent.date_votes
+          p_token: token, p_event_id: id, p_name: name, p_status: sent.status, p_note: sent.note, p_date_votes: sent.date_votes, p_choice: sent.choicePending ? sent.choice : null
         });
       } catch (error) {
         result = { error };
@@ -282,7 +296,7 @@
     dialog.showModal();
   }
   function setStatus(ev, status) {
-    if (statusOf(myAnswer(ev.id)) === status) removeAnswer(ev);
+    if (statusOf(ev, myAnswer(ev.id)) === status) removeAnswer(ev);
     else withName(() => change(ev.id, status === "cant" ? { status, date_votes: [] } : { status }));
   }
   function removeAnswer(ev) {
@@ -290,14 +304,18 @@
   }
   function toggleDate(ev, date) {
     // Decide before the name step, because continuing as a returning guest can change the answer.
-    const adding = !myAnswer(ev.id).date_votes.includes(date);
+    const adding = !dateVotes(ev, myAnswer(ev.id)).includes(date);
     withName(() => {
       const mine = myAnswer(ev.id);
-      const others = mine.date_votes.filter((d) => d !== date);
+      const others = dateVotes(ev, mine).filter((d) => d !== date);
       const votes = adding ? others.concat(date) : others;
       const status = mine.status === "maybe" ? "maybe" : votes.length ? "in" : null;
       change(ev.id, { status, date_votes: votes });
     });
+  }
+  function toggleOption(ev, option) {
+    const removing = myAnswer(ev.id).choice === option.id;
+    withName(() => change(ev.id, { choice: removing ? "" : option.id }));
   }
   function saveNote(id) {
     if (drafts[id] === undefined || locked()) return;
@@ -356,7 +374,10 @@
 
   function guestsNamed(value) {
     const guests = new Map();
-    rows.filter((r) => r.name.toLowerCase() === value.toLowerCase() && (statusOf(r) || r.note)).forEach((r) => {
+    rows.forEach((r) => {
+      const ev = events.find((item) => item.id === r.event_id);
+      if (r.name.toLowerCase() !== value.toLowerCase()) return;
+      if (!r.status && !r.note && !(ev && (statusOf(ev, r) || pickedOption(ev, r)))) return;
       guests.set(r.guest_id, (guests.get(r.guest_id) || []).concat(r));
     });
     return Array.from(guests.values());
@@ -373,7 +394,10 @@
       const list = el("ul");
       events.forEach((ev) => {
         const row = answers.find((r) => r.event_id === ev.id);
-        if (row) list.appendChild(el("li", "", ev.title + ": " + (STATUS_LABEL[statusOf(row)] || "note only")));
+        if (!row) return;
+        const option = pickedOption(ev, row);
+        const labels = [STATUS_LABEL[statusOf(ev, row)], option && option.label].filter(Boolean);
+        list.appendChild(el("li", "", ev.title + ": " + (labels.join(", ") || "note only")));
       });
       const yes = button("next", "Yes, that's me", () => continueAs(answers[0], yes));
       box.append(list, yes);
@@ -441,7 +465,7 @@
     updateView = function () {
       const focusKey = document.activeElement && document.activeElement.dataset.key;
       const going = new Map();
-      events.filter((ev) => !cancelled(ev)).forEach((ev) => peopleFor(ev.id).forEach((p) => {
+      events.filter((ev) => !cancelled(ev)).forEach((ev) => peopleFor(ev).forEach((p) => {
         if (p.status === "in") going.set(p.name + (p.you ? "*" : ""), p.name);
       }));
       crowd.replaceChildren(...Array.from(going.values()).slice(0, 8).map((n) => window.SPRITES.person(n)));
@@ -454,7 +478,7 @@
 
   function renderQuest(box) {
     const active = events.filter((ev) => !cancelled(ev));
-    const done = active.filter((ev) => statusOf(myAnswer(ev.id))).length;
+    const done = active.filter((ev) => statusOf(ev, myAnswer(ev.id))).length;
     const complete = active.length > 0 && done === active.length;
     const bar = el("div", "quest-bar" + (complete ? " complete" : ""));
     active.forEach((_, i) => bar.appendChild(el("span", i < done ? "on" : "")));
@@ -476,8 +500,8 @@
   }
 
   function levelRow(ev) {
-    const mine = statusOf(myAnswer(ev.id));
-    const going = peopleFor(ev.id).filter((p) => p.status === "in");
+    const mine = statusOf(ev, myAnswer(ev.id));
+    const going = peopleFor(ev).filter((p) => p.status === "in");
 
     const li = el("li", "level" + (mine ? " answered" : ""));
     const link = el("a", "level-link");
@@ -521,6 +545,21 @@
 
   // ---------- Event page ----------
 
+  function eventDetail(field, heading, value) {
+    const items = (Array.isArray(value) ? value : [value]).filter((item) => item && item.trim());
+    if (!items.length) return null;
+    const section = el("section", "event-detail event-" + field);
+    section.appendChild(el("h2", "", heading));
+    if (Array.isArray(value)) {
+      const list = el("ul");
+      list.append(...items.map((item) => el("li", "", item)));
+      section.appendChild(list);
+    } else {
+      section.appendChild(el("p", "", value));
+    }
+    return section;
+  }
+
   function showEvent(ev) {
     document.title = ev.title + " | Holiday Hangouts";
     const nav = el("nav", "topbar");
@@ -534,26 +573,55 @@
     head.append(tile, titled(el("h1"), ev));
 
     const facts = el("dl", "facts");
-    [["When", whenText(ev)], ["Time", ev.timeText], ["Where", ev.place], ["Cost", ev.cost], ["Bring", ev.bring]].forEach(([label, value]) => {
+    [["When", whenText(ev)], ["Time", ev.timeText], ["Where", ev.place], ["Cost", ev.cost]].forEach(([label, value]) => {
       if (value) facts.append(el("dt", "", label), el("dd", "", value));
     });
 
+    const details = [
+      eventDetail("summary", "Summary", ev.summary),
+      eventDetail("agenda", "Agenda", ev.agenda),
+      eventDetail("bring", "Bring", ev.bring),
+      eventDetail("note", "Host note", ev.note)
+    ].filter(Boolean);
     const go = el("p");
     const answers = el("div", "answers");
     const controls = [];
-    function choice(className, text, isOn, onClick) {
+    function choice(className, text, isOn, onClick, group = answers) {
       const node = button("choice " + className, text, onClick);
       controls.push({ node, isOn });
-      answers.appendChild(node);
+      group.appendChild(node);
     }
     if (isVote(ev)) {
       answers.appendChild(el("p", "hint", "Tap every day you can make it."));
-      ev.dateOptions.forEach((date) => choice("in", dayText(date), () => myAnswer(ev.id).date_votes.includes(date), () => toggleDate(ev, date)));
+      if (ev.voteCloses && ev.voteCloses.trim()) {
+        answers.appendChild(el("p", "hint vote-closes", "Voting closes " + dayText(ev.voteCloses)));
+      }
+      const days = el("div", "date-choices wide");
+      days.style.gridTemplateColumns = "repeat(" + ev.dateOptions.length + ", minmax(0, 1fr))";
+      ev.dateOptions.forEach((date) => {
+        choice("in", dayText(date).replace(/ (\d+)$/, "\u00a0$1"), () => dateVotes(ev, myAnswer(ev.id)).includes(date), () => toggleDate(ev, date), days);
+      });
+      answers.appendChild(days);
     } else {
-      choice("in wide", "I'm in", () => statusOf(myAnswer(ev.id)) === "in", () => setStatus(ev, "in"));
+      choice("in wide", "I'm in", () => statusOf(ev, myAnswer(ev.id)) === "in", () => setStatus(ev, "in"));
     }
-    choice("maybe", "Maybe", () => statusOf(myAnswer(ev.id)) === "maybe", () => setStatus(ev, "maybe"));
-    choice("cant", "Can't", () => statusOf(myAnswer(ev.id)) === "cant", () => setStatus(ev, "cant"));
+    choice("maybe", "Maybe", () => statusOf(ev, myAnswer(ev.id)) === "maybe", () => setStatus(ev, "maybe"));
+    choice("cant", "Can't", () => statusOf(ev, myAnswer(ev.id)) === "cant", () => setStatus(ev, "cant"));
+
+    const poll = el("section", "poll");
+    const pollOptions = [];
+    if (!cancelled(ev) && ev.poll && ev.poll.question.trim() && ev.poll.options.length) {
+      poll.appendChild(el("h2", "", ev.poll.question));
+      ev.poll.options.forEach((option) => {
+        const node = button("choice poll-option", "", () => toggleOption(ev, option));
+        const count = el("span", "poll-count");
+        const voters = el("ul", "poll-voters");
+        node.append(el("span", "poll-label", option.label), count);
+        poll.append(node, voters);
+        controls.push({ node, isOn: () => myAnswer(ev.id).choice === option.id });
+        pollOptions.push({ option, count, voters });
+      });
+    }
 
     const result = el("div", "result");
     const party = el("section", "party");
@@ -578,7 +646,9 @@
     [answers, result, noteLabel, note].forEach((node) => {
       node.hidden = cancelled(ev);
     });
-    view.replaceChildren(nav, head, facts, go, answers, result, party, noteLabel, note);
+    view.replaceChildren(nav, head, facts, go, answers, result);
+    if (pollOptions.length) view.appendChild(poll);
+    view.append(...details, party, noteLabel, note);
     if (!cancelled(ev) && !isVote(ev) && ((ev.start && ev.end) || ev.date)) {
       view.appendChild(button("calendar", "Add to calendar", () => downloadIcs(ev)));
     }
@@ -588,6 +658,16 @@
         node.setAttribute("aria-pressed", String(isOn()));
         node.disabled = locked();
       });
+      if (pollOptions.length) {
+        const picks = otherAnswers(ev);
+        if (name) picks.unshift({ ...myAnswer(ev.id), name: "You" });
+        pollOptions.forEach(({ option, count, voters }) => {
+          const names = picks.filter((answer) => answer.choice === option.id).map((answer) => answer.name);
+          count.textContent = names.length + (names.length === 1 ? " vote" : " votes");
+          voters.replaceChildren(...names.map((voter) => el("li", "", voter)));
+          voters.hidden = !names.length;
+        });
+      }
       note.disabled = locked();
       if (document.activeElement !== note) {
         note.value = drafts[ev.id] !== undefined ? drafts[ev.id] : myAnswer(ev.id).note;
@@ -604,7 +684,7 @@
       box.append(el("p", "error", "Not saved. Check your connection."), button("next", "Try again", () => save(ev.id)));
     } else if (busy[ev.id]) {
       box.append(el("p", "saving", "Saving..."));
-    } else if (statusOf(myAnswer(ev.id))) {
+    } else if (statusOf(ev, myAnswer(ev.id))) {
       const next = nextEvent(ev.id);
       const link = el("a", "next", next ? "Next: " + next.title : "Quest complete! See all");
       link.href = next ? "#" + next.id : "#";
@@ -613,7 +693,7 @@
   }
 
   function renderParty(box, ev) {
-    const people = peopleFor(ev.id);
+    const people = peopleFor(ev);
     const groups = [["in", "Going"], ["maybe", "Maybe"], ["cant", "Can't make it"], [null, "Just a note"]];
     box.replaceChildren(el("h2", "", "Who's going"));
     if (!people.length) {

@@ -23,7 +23,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 let db;
 after(async () => { if (db) await db.close(); });
 
-async function setupDatabase() {
+async function setupDatabase(schema) {
   db = new PGlite();
   await db.exec(`
     create role anon nologin;
@@ -34,11 +34,11 @@ async function setupDatabase() {
     alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
     alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
   `);
-  await db.exec(sql);
+  await db.exec(schema);
 }
 
-export async function database() {
-  if (!db) await setupDatabase();
+export async function database(schema = sql) {
+  if (!db) await setupDatabase(schema);
   await db.exec('truncate public.rsvps, private.guests');
   return {
     db,
@@ -50,11 +50,15 @@ export async function database() {
 }
 
 export function saveArgs(overrides = {}) {
-  return [token(), 'skate', 'Sam', 'in', '', []].map((value, index) =>
+  const defaults = [token(), 'skate', 'Sam', 'in', '', []];
+  if (Object.hasOwn(overrides, 6)) defaults.push('');
+  return defaults.map((value, index) =>
     Object.hasOwn(overrides, index) ? overrides[index] : value);
 }
 
-export const saveSql = 'select * from public.save_rsvp($1, $2, $3, $4, $5, $6)';
+const saveParams = 'p_token => $1, p_event_id => $2, p_name => $3, p_status => $4, p_note => $5, p_date_votes => $6';
+export const saveSql = 'select * from public.save_rsvp(' + saveParams + ')';
+export const saveChoiceSql = 'select * from public.save_rsvp(' + saveParams + ', p_choice => $7)';
 export const claimSql = 'select public.claim_guest($1, $2, $3)';
 
 export async function site(t, fixtures = events) {
@@ -82,15 +86,19 @@ export async function site(t, fixtures = events) {
         return send(200, 'window.EVENTS = ' + JSON.stringify(fixtures), types['.js']);
       }
       if (req.method === 'GET' && pathname === '/rest/v1/rsvps') {
-        return send(200, await anon('select guest_id, event_id, name, status, note, date_votes from public.rsvps order by guest_id, event_id'));
+        return send(200, await anon('select guest_id, event_id, name, status, note, date_votes, choice from public.rsvps order by guest_id, event_id'));
       }
       if (req.method === 'POST' && pathname.startsWith('/rest/v1/rpc/')) {
         let body = '';
         for await (const chunk of req) body += chunk;
-        const { p_token, p_event_id, p_name, p_status, p_note, p_date_votes, p_guest_id } = JSON.parse(body);
+        const args = JSON.parse(body);
+        const { p_token, p_event_id, p_name, p_status, p_note, p_date_votes, p_guest_id } = args;
         if (pathname.endsWith('/save_rsvp')) {
           if (state.failSaves) return send(400, { message: 'Forced save failure' });
-          const [row] = await anon(saveSql, [p_token, p_event_id, p_name, p_status, p_note, p_date_votes]);
+          const params = [p_token, p_event_id, p_name, p_status, p_note, p_date_votes];
+          const hasChoice = Object.hasOwn(args, 'p_choice');
+          if (hasChoice) params.push(args.p_choice);
+          const [row] = await anon(hasChoice ? saveChoiceSql : saveSql, params);
           return send(200, row);
         }
         if (pathname.endsWith('/claim_guest')) {
@@ -116,7 +124,7 @@ export async function site(t, fixtures = events) {
   return Object.assign(state, {
     db,
     rows: () => anon('select * from public.rsvps order by event_id, name, guest_id'),
-    seed: async (overrides) => (await anon(saveSql, saveArgs(overrides)))[0],
+    seed: async (overrides) => (await anon(Object.hasOwn(overrides || {}, 6) ? saveChoiceSql : saveSql, saveArgs(overrides)))[0],
   });
 }
 

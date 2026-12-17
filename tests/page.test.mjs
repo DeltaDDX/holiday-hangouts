@@ -351,3 +351,125 @@ test('calendar content, plain text for HTML and mobile width', async (t) => {
   await p.getByRole('heading', { name: 'Hike' }).waitFor();
   assert.ok(await fits());
 });
+
+const poll = {
+  question: 'Which <strong>show</strong>?',
+  options: [{ id: 'comedy', label: 'Comedy' }, { id: 'drama', label: 'Drama <b>night</b>' }],
+};
+const pollEvents = [
+  { ...events[0], poll, minGuests: 1 },
+  { ...events[1], poll, dateOptions: ['2026-12-26', '2026-12-28', '2026-12-30'], minGuests: 1, voteCloses: '2026-12-20' },
+];
+
+test('a first pick asks for a name, moves, clears and survives reload', async (t) => {
+  const app = await site(t, pollEvents);
+  await app.seed({ 2: 'Jo', 3: null, 6: 'comedy' });
+  const p = await page(t, browser, app);
+  await p.goto(app.url + '/#skate');
+  await loaded(p);
+  const comedy = p.getByRole('button', { name: /Comedy/ });
+  const drama = p.getByRole('button', { name: /Drama <b>night<\/b>/ });
+  await comedy.click();
+  await saved(p, () => submitName(p));
+  assert.equal(await comedy.getAttribute('aria-pressed'), 'true');
+  assert.match(await comedy.textContent(), /2 votes/);
+  assert.deepEqual(await p.locator('.poll-voters li').allTextContents(), ['You', 'Jo']);
+  assert.equal(await p.getByText('0 of 1 in').isVisible(), true);
+  assert.equal(await p.getByText('Just a note').count(), 0);
+  await saved(p, () => drama.click());
+  await p.reload();
+  await loaded(p);
+  assert.equal(await drama.getAttribute('aria-pressed'), 'true');
+  assert.match(await drama.textContent(), /1 vote/);
+  await saved(p, () => drama.click());
+  await p.reload();
+  await loaded(p);
+  assert.equal(await drama.getAttribute('aria-pressed'), 'false');
+  assert.match(await drama.textContent(), /0 votes/);
+  await p.getByRole('link', { name: /All events/ }).click();
+  await p.getByText('0/2 answered', { exact: true }).waitFor();
+});
+
+test('a poll-only guest appears in the same-name question and can retry a changed vote', async (t) => {
+  const app = await site(t, pollEvents);
+  const first = await app.seed({ 3: null, 6: 'comedy' });
+  const p = await page(t, browser, app);
+  await p.goto(app.url + '/#skate');
+  await loaded(p);
+  const drama = p.getByRole('button', { name: /Drama/ });
+  await drama.click();
+  await submitName(p);
+  await same(p).waitFor();
+  assert.equal(await p.getByText('Skate: Comedy').isVisible(), true);
+  app.failSaves = true;
+  await p.getByRole('button', { name: "Yes, that's me" }).click();
+  await p.getByText('Not saved. Check your connection.').waitFor();
+  assert.equal(await drama.getAttribute('aria-pressed'), 'true');
+  assert.equal((await app.rows())[0].choice, 'comedy');
+  app.failSaves = false;
+  await saved(p, () => p.getByRole('button', { name: 'Try again' }).click());
+  const [row] = await app.rows();
+  assert.equal(row.guest_id, first.guest_id);
+  assert.equal(row.choice, 'drama');
+});
+
+test('RSVP changes and removal keep the poll pick, and changing the pick keeps the RSVP', async (t) => {
+  const app = await site(t, pollEvents);
+  const device = token();
+  const first = await app.seed({ 0: device, 1: 'hike', 3: 'maybe', 4: 'My note', 5: ['2026-12-26'], 6: 'comedy' });
+  const p = await page(t, browser, app, { token: device, name: 'Sam', guest_id: first.guest_id });
+  await p.goto(app.url + '/#hike');
+  await loaded(p);
+  await saved(p, () => p.getByRole('button', { name: /Drama/ }).click());
+  let [row] = await app.rows();
+  assert.deepEqual([row.status, row.note, row.date_votes, row.choice], ['maybe', 'My note', ['2026-12-26'], 'drama']);
+  await saved(p, () => choice(p, 'cant').click());
+  [row] = await app.rows();
+  assert.deepEqual([row.status, row.choice], ['cant', 'drama']);
+  await saved(p, () => choice(p, 'cant').click());
+  [row] = await app.rows();
+  assert.deepEqual([row.status, row.choice], [null, 'drama']);
+});
+
+test('removed choices and dates do not count, and toggling drops stale days', async (t) => {
+  const app = await site(t, pollEvents);
+  const device = token();
+  const first = await app.seed({ 0: device, 1: 'hike', 3: null, 5: ['2026-12-27'], 6: 'removed' });
+  const p = await page(t, browser, app, { token: device, name: 'Sam', guest_id: first.guest_id });
+  await p.goto(app.url + '/');
+  await loaded(p);
+  await p.getByText('0/2 answered', { exact: true }).waitFor();
+  await p.goto(app.url + '/#hike');
+  assert.equal(await p.getByText('0 of 1 in').isVisible(), true);
+  assert.equal(await p.locator('.party .members').count(), 0);
+  assert.equal(await p.locator('.poll button[aria-pressed="true"]').count(), 0);
+  assert.equal(await p.locator('.poll-voters li').count(), 0);
+  assert.equal(await p.getByText('Voting closes Sun Dec 20').isVisible(), true);
+  const boxes = await Promise.all((await choice(p, 'in').all()).map((day) => day.boundingBox()));
+  assert.equal(boxes.length, 3);
+  assert.ok(boxes.every((box) => box && box.y === boxes[0].y && box.width >= 44 && box.x + box.width <= 375));
+  await saved(p, () => choice(p, 'in').first().click());
+  assert.deepEqual((await app.rows())[0].date_votes, ['2026-12-26']);
+  await saved(p, () => choice(p, 'in').first().click());
+  assert.equal(await p.getByText('0 of 1 in').isVisible(), true);
+});
+
+test('event details render as text and empty details and cancelled polls stay hidden', async (t) => {
+  const app = await site(t, [
+    { ...pollEvents[0], summary: 'Meet <img> outside', agenda: ['Warm up', 'Watch <em>together</em>'], bring: ['Snacks', '<b>Water</b>'], note: '  Keep <b>this</b>!  ' },
+    { ...pollEvents[1], status: 'cancelled', summary: ' ', agenda: [' '], bring: '', note: '' },
+    { ...events[0], id: 'extra', bring: 'Bring <b>boots</b>' },
+  ]);
+  const p = await page(t, browser, app);
+  await p.goto(app.url + '/#skate');
+  assert.equal(await p.getByText('Meet <img> outside', { exact: true }).isVisible(), true);
+  assert.deepEqual(await p.locator('.event-agenda li').allTextContents(), ['Warm up', 'Watch <em>together</em>']);
+  assert.deepEqual(await p.locator('.event-bring li').allTextContents(), ['Snacks', '<b>Water</b>']);
+  assert.equal(await p.locator('.event-note p').textContent(), '  Keep <b>this</b>!  ');
+  assert.equal(await p.getByRole('heading', { name: poll.question }).isVisible(), true);
+  await p.goto(app.url + '/#hike');
+  assert.equal(await p.locator('.event-summary, .event-agenda, .event-bring, .event-note').count(), 0);
+  assert.equal(await p.getByRole('heading', { name: poll.question }).isVisible(), false);
+  await p.goto(app.url + '/#extra');
+  assert.equal(await p.locator('.event-bring p').textContent(), 'Bring <b>boots</b>');
+});

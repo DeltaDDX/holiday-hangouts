@@ -117,6 +117,23 @@ p.go { margin: 0 16px 16px; padding: 10px 12px; border: 3px solid currentColor; 
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding: 0 16px 20px; }
 .facts dt { color: var(--ice); }
 
+.event-detail, .poll { padding: 0 16px; margin-bottom: 16px; }
+.event-detail h2, .poll h2 { margin-bottom: 6px; font: 11px/1.5 var(--pixel); color: var(--ice); }
+.poll h2 { color: var(--gold); }
+.event-detail ul { list-style: square; padding-left: 20px; }
+.event-detail li + li { margin-top: 2px; }
+.event-note { margin: 0 16px 16px; padding: 10px 12px; background: var(--panel); border: 2px solid var(--line); }
+.event-note h2 { color: var(--maybe); }
+.event-note p { white-space: pre-wrap; }
+.poll { margin-top: 16px; }
+.poll-option { --tone: var(--go); display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-top: 8px; text-align: left; }
+.poll-label { overflow-wrap: anywhere; }
+.poll-count { flex-shrink: 0; font: 10px/1.5 var(--pixel); }
+.poll-voters { padding: 4px 8px 2px; color: var(--ice); font-size: 20px; overflow-wrap: anywhere; }
+.vote-closes { color: var(--maybe); }
+.date-choices { display: grid; gap: 8px; }
+.date-choices .choice { min-height: 56px; padding: 8px 4px; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+
 .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
 .answers .hint, .answers .wide { grid-column: 1 / -1; }
 .choice { min-height: 56px; padding: 8px; font: 12px/1.5 var(--pixel); background: var(--panel); border: 3px solid var(--tone); color: var(--tone); }

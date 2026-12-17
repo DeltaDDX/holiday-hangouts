@@ -41,6 +41,8 @@ create table if not exists public.rsvps (
       '^((\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))(,(\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))){0,4})?$'
   )
 );
+alter table public.rsvps add column if not exists choice text not null default ''
+  constraint rsvps_choice_ok check (choice = '' or choice ~ '^[a-z0-9-]{1,60}$');
 alter table public.rsvps enable row level security;
 revoke all on public.rsvps from public, anon, authenticated;
 grant select on public.rsvps to anon, authenticated;
@@ -49,8 +51,10 @@ drop policy if exists rsvps_read on public.rsvps;
 create policy rsvps_read on public.rsvps for select to anon, authenticated using (true);
 
 -- The only write path. p_token is 64 lowercase hex characters made on the device.
+drop function if exists public.save_rsvp(text, text, text, text, text, text[]);
 create or replace function public.save_rsvp(
-  p_token text, p_event_id text, p_name text, p_status text, p_note text, p_date_votes text[]
+  p_token text, p_event_id text, p_name text, p_status text, p_note text, p_date_votes text[],
+  p_choice text default null
 ) returns public.rsvps
 language plpgsql
 security definer
@@ -83,6 +87,9 @@ begin
   end if;
   if char_length(v_note) > 200 then
     raise exception 'Note must be 200 characters or fewer' using errcode = '22023';
+  end if;
+  if p_choice <> '' and p_choice !~ '^[a-z0-9-]{1,60}$' then
+    raise exception 'Invalid choice' using errcode = '22023';
   end if;
   if coalesce(array_ndims(p_date_votes), 1) <> 1 then
     raise exception 'Invalid date votes' using errcode = '22023';
@@ -118,11 +125,11 @@ begin
     raise exception 'Too many events for one guest' using errcode = '22023';
   end if;
 
-  insert into public.rsvps as r (guest_id, event_id, name, status, note, date_votes, updated_at)
-  values (v_guest, p_event_id, v_name, p_status, v_note, v_votes, pg_catalog.now())
+  insert into public.rsvps as r (guest_id, event_id, name, status, note, date_votes, choice, updated_at)
+  values (v_guest, p_event_id, v_name, p_status, v_note, v_votes, coalesce(p_choice, ''), pg_catalog.now())
   on conflict (guest_id, event_id) do update
     set name = excluded.name, status = excluded.status, note = excluded.note,
-        date_votes = excluded.date_votes, updated_at = excluded.updated_at
+        date_votes = excluded.date_votes, choice = coalesce(p_choice, r.choice), updated_at = excluded.updated_at
   returning r.* into v_row;
 
   update public.rsvps r set name = v_name where r.guest_id = v_guest and r.name <> v_name;
@@ -131,8 +138,8 @@ begin
 end;
 $$;
 
-revoke execute on function public.save_rsvp(text, text, text, text, text, text[]) from public, anon, authenticated;
-grant execute on function public.save_rsvp(text, text, text, text, text, text[]) to anon, authenticated;
+revoke execute on function public.save_rsvp(text, text, text, text, text, text[], text) from public, anon, authenticated;
+grant execute on function public.save_rsvp(text, text, text, text, text, text[], text) to anon, authenticated;
 
 -- Lets a new device continue as an existing guest after the person confirms "that's me".
 -- There is no login, so this trusts the answer: anyone who gives the same name can do it.

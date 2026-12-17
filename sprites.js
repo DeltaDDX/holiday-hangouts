@@ -25,6 +25,9 @@
     ramen: ["........NN..", "..W....NN...", "...W..NN.W..", "..W..NN.W...", "....NN...W..", "..YYNNYYYY..", ".YYWWYYGGYY.", "RRRRRRRRRRRR", ".RRWRRWRRWR.", ".RRRRRRRRRR.", "..DDDDDDDD..", "...WWWWWW..."],
     mountain: [".....WW.....", "....WWWW....", "....WCWW....", "...CWCCWC...", "...CCCCCC...", "..CCCCCCCC..", "..CCCCCCCCW.", ".CCCCCCCCWWW", ".CCCCCCCCCWC", "CCCCCCCCCCCC", "WWWWWWWWWWWW", "WWWWWWWWWWWW"],
     cigar: ["..A.........", "...A..A.....", "..A..A......", ".A....A.....", "..A..A......", "............", ".ONNNNNYYNN.", "RONNNNNRRNNN", "RONNNNNRRNNN", ".ONNNNNYYNN.", "............", "............"],
+    game: [".....AA.....", "......A.....", "............", ".AAAAAAAAAA.", "AAKKAAAAYRAA", "AKKKKAAABGAA", "AAKKAAAAAAAA", "AAAAAAAAAAAA", ".AAA....AAA.", ".AA......AA.", "............", "............"],
+    spring: ["...W....W...", "....W....W..", "...W....W...", "............", "..AAAAAAAA..", ".ACCCCCCCCA.", "AACWCCCCWCAA", "AACCCCCCCCAA", "AABBBBBBBBAA", ".AAAAAAAAAA.", "............", "............"],
+    film: [".WKWKWKWKWK.", ".KWKWKWKWKW.", ".KKKKKKKKKK.", ".KAAAAAAAAK.", ".KAAYYYYAAK.", ".KAAAAAAAAK.", ".KAAWWWWAAK.", ".KAAAAAAAAK.", ".KKKKKKKKKK.", "............", "............", "............"],
     star: [".....YY.....", ".....YY.....", "....YYYY....", "....YYYY....", "YYYYYYYYYYYY", ".YYYKYYKYYY.", "..YYKYYKYY..", "...YYYYYY...", "...YYYYYY...", "..YYYYYYYY..", "..YYY..YYY..", ".YY......YY."]
   };
 
