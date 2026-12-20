@@ -24,7 +24,7 @@ Events live in `events.js`. Each event needs an `id` and a `title`. Add one date
 - `date`: a day with the time still open, like `"2027-01-02"`.
 - `dateOptions`: a list of days to vote on, like `["2026-12-26", "2026-12-28"]`.
 
-Optional fields: `icon`, `badge`, `timeText`, `place`, `cost`, `summary`, `agenda` (array), `bring` (string or array), `note`, `voteCloses` (`"YYYY-MM-DD"` on date-voting events), `poll` (`{ question, options: [{ id, label }] }`). For `icon`, use `tree`, `gift`, `firework`, `ramen`, `mountain`, `cigar`, `game`, `spring`, `film` or `star`. `badge` is a short label next to the title, such as `21+`. An empty or missing field is hidden.
+Optional fields: `icon`, `badge`, `timeText`, `place`, `cost`, `summary`, `agenda` (array), `bring` (string or array), `note`, `voteCloses` (`"YYYY-MM-DD"` on date-voting events) with optional `voteClosesTime` (such as `"evening"`), `poll` (`{ question, options: [{ id, label }] }`). For `icon`, use `tree`, `gift`, `firework`, `ramen`, `mountain`, `cigar`, `game`, `spring`, `film` or `star`. `badge` is a short label next to the title, such as `21+`. An empty or missing field is hidden.
 
 The `id` may use only lowercase letters, digits and `-` (60 characters at most). Do not change an `id` after people answered, because RSVPs are matched by `id`. The database does not know the event list, so you never edit SQL for events.
 

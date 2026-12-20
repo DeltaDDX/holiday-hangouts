@@ -518,7 +518,7 @@
     const who = el("span", "level-who");
     going.slice(0, 3).forEach((p) => who.appendChild(window.SPRITES.person(p.name)));
     who.appendChild(el("span", "", going.length ? names : loaded ? "No one yet" : "..."));
-    info.appendChild(who);
+    info.append(who, el("span", "level-more", "More details >"));
     link.append(tile, info);
     li.appendChild(link);
     if (cancelled(ev)) return li;
@@ -594,7 +594,7 @@
     if (isVote(ev)) {
       answers.appendChild(el("p", "hint", "Tap every day you can make it."));
       if (ev.voteCloses && ev.voteCloses.trim()) {
-        answers.appendChild(el("p", "hint vote-closes", "Voting closes " + dayText(ev.voteCloses)));
+        answers.appendChild(el("p", "hint vote-closes", "Voting closes " + dayText(ev.voteCloses) + (ev.voteClosesTime ? " " + ev.voteClosesTime : "")));
       }
       const days = el("div", "date-choices wide");
       days.style.gridTemplateColumns = "repeat(" + ev.dateOptions.length + ", minmax(0, 1fr))";

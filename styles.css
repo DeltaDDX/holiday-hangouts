@@ -79,6 +79,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .level-title { font: 11px/1.5 var(--pixel); }
 .badge { display: inline-block; padding: 1px 5px; font: 10px/1.5 var(--pixel); background: var(--no); color: var(--night); }
 .level-when { color: var(--ice); }
+.level-more { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .level-who { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; overflow-wrap: anywhere; }
 .level-who .sprite + .sprite { margin-left: -10px; }
 .level-who .sprite + span { margin-left: 6px; }
