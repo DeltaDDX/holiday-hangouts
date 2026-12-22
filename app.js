@@ -113,7 +113,9 @@
     return isVote(ev) ? answer.date_votes.filter((date) => ev.dateOptions.includes(date)) : [];
   }
   // A current date vote without a status counts as "in".
+  // After a date vote is settled, an "in" from someone who did not pick that day does not count.
   function statusOf(ev, answer) {
+    if (ev.chosenDate && answer.status === "in" && answer.date_votes.length && !answer.date_votes.includes(ev.chosenDate)) return null;
     return answer.status || (dateVotes(ev, answer).length ? "in" : null);
   }
   function otherAnswers(ev) {
@@ -297,7 +299,7 @@
   }
   function setStatus(ev, status) {
     if (statusOf(ev, myAnswer(ev.id)) === status) removeAnswer(ev);
-    else withName(() => change(ev.id, status === "cant" ? { status, date_votes: [] } : { status }));
+    else withName(() => change(ev.id, status === "cant" || ev.chosenDate ? { status, date_votes: [] } : { status }));
   }
   function removeAnswer(ev) {
     change(ev.id, { status: null, date_votes: [] }); // The note stays.

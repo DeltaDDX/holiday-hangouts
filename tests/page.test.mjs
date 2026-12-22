@@ -473,3 +473,23 @@ test('event details render as text and empty details and cancelled polls stay hi
   await p.goto(app.url + '/#extra');
   assert.equal(await p.locator('.event-bring p').textContent(), 'Bring <b>boots</b>');
 });
+
+test('a settled date vote lists only people who picked that day until they answer again', async (t) => {
+  const app = await site(t, [{ id: 'party', title: 'Party', start: '2026-12-28T19:00', end: '2026-12-28T22:00', chosenDate: '2026-12-28' }]);
+  await app.seed({ 1: 'party', 2: 'Ana', 5: ['2026-12-28', '2026-12-29'] });
+  await app.seed({ 1: 'party', 2: 'Bo', 3: 'maybe', 5: ['2026-12-30'] });
+  const device = token();
+  const lee = await app.seed({ 0: device, 1: 'party', 2: 'Lee', 5: ['2026-12-29'] });
+  const p = await page(t, browser, app, { token: device, name: 'Lee', guest_id: lee.guest_id });
+  await p.goto(app.url + '/#party');
+  await loaded(p);
+  await p.getByText('Going (1)', { exact: true }).waitFor();
+  assert.equal(await p.getByText('Maybe (1)', { exact: true }).isVisible(), true);
+  assert.equal(await p.getByText('Lee (you)').count(), 0);
+  assert.equal(await choice(p, 'in').getAttribute('aria-pressed'), 'false');
+  await saved(p, () => choice(p, 'in').tap());
+  await p.getByText('Going (2)', { exact: true }).waitFor();
+  const row = (await app.rows()).find((r) => r.name === 'Lee');
+  assert.equal(row.status, 'in');
+  assert.deepEqual(row.date_votes, []);
+});

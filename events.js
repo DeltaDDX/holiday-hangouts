@@ -9,6 +9,8 @@
 // - dateOptions: array of "YYYY-MM-DD" strings for date-voting events
 // - voteCloses: optional "YYYY-MM-DD" shown on date-voting events
 // - voteClosesTime: optional words after that date, such as "evening"
+// - chosenDate: after a date vote, the winning "YYYY-MM-DD" (with start and end on that day).
+//   An "in" from someone who voted only for other days then stops counting until they answer again.
 // - timeText: optional time shown when there is no start and end, such as "TBD"
 // - place, cost, summary, note: optional strings (empty or missing fields are hidden)
 // - agenda: optional array of strings
@@ -59,12 +61,11 @@ window.EVENTS = [
     id: "clubhouse-christmas",
     icon: "gift",
     title: "Clubhouse Christmas party",
-    dateOptions: ["2026-12-28", "2026-12-29", "2026-12-30"],
-    voteCloses: "2026-12-21",
-    voteClosesTime: "evening",
-    timeText: "7:00 to 10:00 PM, maybe a swim at 6:00",
+    start: "2026-12-28T19:00",
+    end: "2026-12-28T22:00",
+    chosenDate: "2026-12-28",
     place: "Location sent by text",
-    summary: "A Christmas party on the day most people can make, with a possible pool and hot tub hour first.",
+    summary: "A Christmas party, with a possible pool and hot tub hour first.",
     agenda: [
       "Maybe 6:00 to 7:00 PM: Pool and hot tub",
       "7:00 to 10:00 PM: Party",

@@ -36,7 +36,7 @@ The `id` may use only lowercase letters, digits and `-` (60 characters at most).
 - `status`: `"on"`, `"changed"` or `"cancelled"`. This overrides the count. A cancelled event stays listed, but people can no longer answer it.
 - `message`: an optional one-line note shown with `status`.
 
-**Settle a date vote:** in the event, remove `dateOptions` and add `start` and `end` (or `date`). Keep the same `id`. Existing RSVPs stay.
+**Settle a date vote:** in the event, remove `dateOptions` and add `start` and `end` (or `date`), plus `chosenDate` with the winning day. Keep the same `id`. Existing RSVPs stay, but people who voted only for other days no longer show as going until they answer again.
 
 ## What is public
 

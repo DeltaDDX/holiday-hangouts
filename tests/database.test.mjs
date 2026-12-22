@@ -129,6 +129,10 @@ test('the real event list has unique IDs and valid dates', async () => {
       assert.ok(ev.dateOptions);
       date(ev.voteCloses);
     }
+    if (ev.chosenDate !== undefined) {
+      assert.ok(ev.start && !ev.dateOptions);
+      assert.equal(ev.chosenDate, ev.start.slice(0, 10));
+    }
     if (ev.poll !== undefined) {
       assert.equal(typeof ev.poll.question, 'string');
       assert.ok(ev.poll.question.trim());
