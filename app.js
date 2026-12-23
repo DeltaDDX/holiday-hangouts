@@ -135,9 +135,13 @@
   function cancelled(ev) {
     return ev.status === "cancelled";
   }
+  // A cancelled or done event stays listed, but people can no longer answer it.
+  function closed(ev) {
+    return cancelled(ev) || ev.status === "done";
+  }
   // For a date vote, only the most picked day counts, because a split vote is not enough for either day.
   function goNoGo(ev) {
-    const manual = { on: "It's on!", changed: "Plans changed", cancelled: "Cancelled" }[ev.status];
+    const manual = { on: "It's on!", changed: "Plans changed", cancelled: "Cancelled", done: "Complete!" }[ev.status];
     if (manual) return { kind: ev.status, text: manual, message: ev.message || "" };
     if (!ev.minGuests || !loaded) return null;
 
@@ -171,7 +175,7 @@
   }
   function nextEvent(afterId) {
     const start = events.findIndex((ev) => ev.id === afterId) + 1;
-    return events.slice(start).concat(events.slice(0, start)).find((ev) => ev.id !== afterId && !cancelled(ev) && !statusOf(ev, myAnswer(ev.id)));
+    return events.slice(start).concat(events.slice(0, start)).find((ev) => ev.id !== afterId && !closed(ev) && !statusOf(ev, myAnswer(ev.id)));
   }
   // A returning guest must see the saved answer first, or a tap could overwrite it.
   function locked() {
@@ -467,7 +471,7 @@
     updateView = function () {
       const focusKey = document.activeElement && document.activeElement.dataset.key;
       const going = new Map();
-      events.filter((ev) => !cancelled(ev)).forEach((ev) => peopleFor(ev).forEach((p) => {
+      events.filter((ev) => !closed(ev)).forEach((ev) => peopleFor(ev).forEach((p) => {
         if (p.status === "in") going.set(p.name + (p.you ? "*" : ""), p.name);
       }));
       crowd.replaceChildren(...Array.from(going.values()).slice(0, 8).map((n) => window.SPRITES.person(n)));
@@ -479,7 +483,7 @@
   }
 
   function renderQuest(box) {
-    const active = events.filter((ev) => !cancelled(ev));
+    const active = events.filter((ev) => !closed(ev));
     const done = active.filter((ev) => statusOf(ev, myAnswer(ev.id))).length;
     const complete = active.length > 0 && done === active.length;
     const bar = el("div", "quest-bar" + (complete ? " complete" : ""));
@@ -523,7 +527,7 @@
     info.append(who, el("span", "level-more", "More details >"));
     link.append(tile, info);
     li.appendChild(link);
-    if (cancelled(ev)) return li;
+    if (closed(ev)) return li;
 
     let action;
     if (failed[ev.id]) {
@@ -612,7 +616,7 @@
 
     const poll = el("section", "poll");
     const pollOptions = [];
-    if (!cancelled(ev) && ev.poll && ev.poll.question.trim() && ev.poll.options.length) {
+    if (!closed(ev) && ev.poll && ev.poll.question.trim() && ev.poll.options.length) {
       poll.appendChild(el("h2", "", ev.poll.question));
       ev.poll.options.forEach((option) => {
         const node = button("choice poll-option", "", () => toggleOption(ev, option));
@@ -646,12 +650,12 @@
     });
 
     [answers, result, noteLabel, note].forEach((node) => {
-      node.hidden = cancelled(ev);
+      node.hidden = closed(ev);
     });
     view.replaceChildren(nav, head, facts, go, answers, result);
     if (pollOptions.length) view.appendChild(poll);
     view.append(...details, party, noteLabel, note);
-    if (!cancelled(ev) && !isVote(ev) && ((ev.start && ev.end) || ev.date)) {
+    if (!closed(ev) && !isVote(ev) && ((ev.start && ev.end) || ev.date)) {
       view.appendChild(button("calendar", "Add to calendar", () => downloadIcs(ev)));
     }
 

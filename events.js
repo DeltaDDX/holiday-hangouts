@@ -21,7 +21,7 @@
 // - minGuests: how many guests you need, not counting the host
 // - decideBy: "YYYY-MM-DD", the last day to reach minGuests
 // - host: the host's first name as typed on the page, so their own "in" is not counted
-// - status: "on", "changed" or "cancelled". This overrides the count.
+// - status: "on", "changed", "cancelled" or "done" (the event is over). This overrides the count.
 // - message: optional one-line note shown with status
 window.EVENTS = [
   {
@@ -38,7 +38,7 @@ window.EVENTS = [
     host: "",
     minGuests: 0,
     decideBy: "",
-    status: "",
+    status: "done",
     message: ""
   },
   {
@@ -64,7 +64,7 @@ window.EVENTS = [
     start: "2026-12-28T19:00",
     end: "2026-12-28T22:00",
     chosenDate: "2026-12-28",
-    place: "Location sent by text",
+    place: "17051 N Blackmore Ln, Nampa",
     summary: "A Christmas party, with a possible pool and hot tub hour first.",
     agenda: [
       "Maybe 6:00 to 7:00 PM: Pool and hot tub",
@@ -72,6 +72,12 @@ window.EVENTS = [
       "10:00 PM: Pack up",
       "After: Maybe a smaller hangout back at the apartment, if people are up for it"
     ],
+    bring: [
+      "A white elephant gift (under $15)",
+      "A treat to share for the snack bar",
+      "A swimsuit if you want to use the hot tub (optional)"
+    ],
+    note: "Full agenda by Saturday. The bring list will not change.",
     host: "",
     minGuests: 0,
     decideBy: "",

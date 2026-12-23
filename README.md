@@ -33,7 +33,7 @@ The `id` may use only lowercase letters, digits and `-` (60 characters at most).
 - `minGuests`: how many guests you need, not counting the host. The page shows progress, such as "3 of 8 in, decides Dec 23", and then "It's on!". Only "In" answers count. In a date vote, only the most picked day counts.
 - `decideBy`: the last day to reach the minimum, in Boise time. From the next day, a short event shows "Host is deciding". The page never cancels an event by itself.
 - `host`: the host's first name as they typed it on the page, so that their own "In" is not counted.
-- `status`: `"on"`, `"changed"` or `"cancelled"`. This overrides the count. A cancelled event stays listed, but people can no longer answer it.
+- `status`: `"on"`, `"changed"`, `"cancelled"` or `"done"`. This overrides the count. A cancelled or done event stays listed with its guest list, but people can no longer answer it.
 - `message`: an optional one-line note shown with `status`.
 
 **Settle a date vote:** in the event, remove `dateOptions` and add `start` and `end` (or `date`), plus `chosenDate` with the winning day. Keep the same `id`. Existing RSVPs stay, but people who voted only for other days no longer show as going until they answer again.

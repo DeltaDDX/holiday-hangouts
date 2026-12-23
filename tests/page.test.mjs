@@ -285,6 +285,25 @@ test('go or no-go counts guests and vote days and changes at midnight in Boise',
   assert.equal(await p.getByRole('button', { name: 'Add to calendar' }).count(), 0);
 });
 
+test('a done event shows Complete, keeps its guest list and leaves the quest', async (t) => {
+  const common = { date: '2026-12-31' };
+  const app = await site(t, [
+    { ...common, id: 'done', title: 'Manual done', status: 'done' },
+    { ...common, id: 'open', title: 'Still open' },
+  ]);
+  await app.seed({ 1: 'done', 2: 'Sam', 3: 'in' });
+  const p = await page(t, browser, app);
+  await p.goto(app.url);
+  await p.locator('.level-link[href="#done"]').getByText('Complete!', { exact: true }).waitFor();
+  assert.equal(await quick(p, 'done').count(), 0);
+  await p.getByText('0/1 answered', { exact: true }).waitFor();
+  await p.locator('.level-link[href="#done"]').tap();
+  await p.getByRole('heading', { name: 'Manual done' }).waitFor();
+  await p.getByRole('heading', { name: 'Going (1)' }).waitFor();
+  assert.equal(await p.locator('.answers').isVisible(), false);
+  assert.equal(await p.getByRole('button', { name: 'Add to calendar' }).count(), 0);
+});
+
 test('a failed save can be retried without losing the answer', async (t) => {
   const app = await site(t);
   const p = await page(t, browser, app, { name: 'Jo' });
