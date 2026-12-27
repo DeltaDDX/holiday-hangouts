@@ -380,6 +380,16 @@ const pollEvents = [
   { ...events[1], poll, dateOptions: ['2026-12-26', '2026-12-28', '2026-12-30'], minGuests: 1, voteCloses: '2026-12-20' },
 ];
 
+test('a signup poll counts people as signed up', async (t) => {
+  const app = await site(t, [{ ...events[0], poll: { ...poll, signup: true } }]);
+  await app.seed({ 2: 'Jo', 3: null, 6: 'comedy' });
+  const p = await page(t, browser, app);
+  await p.goto(app.url + '/#skate');
+  await loaded(p);
+  assert.match(await p.getByRole('button', { name: /Comedy/ }).textContent(), /1 signed up/);
+  assert.match(await p.getByRole('button', { name: /Drama/ }).textContent(), /0 signed up/);
+});
+
 test('a first pick asks for a name, moves, clears and survives reload', async (t) => {
   const app = await site(t, pollEvents);
   await app.seed({ 2: 'Jo', 3: null, 6: 'comedy' });

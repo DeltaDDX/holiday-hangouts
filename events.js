@@ -15,7 +15,7 @@
 // - place, cost, summary, note: optional strings (empty or missing fields are hidden)
 // - agenda: optional array of strings
 // - bring: optional string or array of strings
-// - poll: optional { question, options: [{ id, label }] }
+// - poll: optional { question, options: [{ id, label }], signup }. With signup: true, counts say "signed up", not "votes".
 //
 // Go / no-go (leave blank to hide):
 // - minGuests: how many guests you need, not counting the host
@@ -75,6 +75,7 @@ window.EVENTS = [
     ],
     poll: {
       question: "Sign up to bring drinks or snacks",
+      signup: true,
       options: [
         { id: "drinks", label: "Drinks" },
         { id: "snacks", label: "Snacks" }

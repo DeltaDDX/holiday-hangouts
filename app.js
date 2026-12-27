@@ -669,7 +669,7 @@
         if (name) picks.unshift({ ...myAnswer(ev.id), name: "You" });
         pollOptions.forEach(({ option, count, voters }) => {
           const names = picks.filter((answer) => answer.choice === option.id).map((answer) => answer.name);
-          count.textContent = names.length + (names.length === 1 ? " vote" : " votes");
+          count.textContent = names.length + (ev.poll.signup ? " signed up" : names.length === 1 ? " vote" : " votes");
           voters.replaceChildren(...names.map((voter) => el("li", "", voter)));
           voters.hidden = !names.length;
         });
