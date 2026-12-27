@@ -54,7 +54,7 @@ window.EVENTS = [
     host: "",
     minGuests: 0,
     decideBy: "",
-    status: "",
+    status: "done",
     message: ""
   },
   {
@@ -65,19 +65,27 @@ window.EVENTS = [
     end: "2026-12-28T22:00",
     chosenDate: "2026-12-28",
     place: "17051 N Blackmore Ln, Nampa",
-    summary: "A Christmas party, with a possible pool and hot tub hour first.",
+    summary: "A Christmas party at the clubhouse, with the pool and hot tub as an option at the end of the night.",
     agenda: [
-      "Maybe 6:00 to 7:00 PM: Pool and hot tub",
-      "7:00 to 10:00 PM: Party",
-      "10:00 PM: Pack up",
+      "7:00 PM: Party starts. Please be on time",
+      "End of the night: Pool and hot tub (optional)",
+      "10:00 PM: Everyone out of the clubhouse",
+      "10:30 PM: Cleanup done",
       "After: Maybe a smaller hangout back at the apartment, if people are up for it"
     ],
+    poll: {
+      question: "Sign up to bring drinks or snacks",
+      options: [
+        { id: "drinks", label: "Drinks" },
+        { id: "snacks", label: "Snacks" }
+      ]
+    },
     bring: [
       "A white elephant gift (under $15)",
-      "A treat to share for the snack bar",
+      "Drinks or snacks to share (sign up above)",
       "A swimsuit if you want to use the hot tub (optional)"
     ],
-    note: "Full agenda by Saturday. The bring list will not change.",
+    note: "We have to be out by 10:00 PM and done cleaning by 10:30 PM. Please come on time so the night does not get cut short.",
     host: "",
     minGuests: 0,
     decideBy: "",
