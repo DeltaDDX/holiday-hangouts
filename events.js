@@ -61,17 +61,18 @@ window.EVENTS = [
     id: "clubhouse-christmas",
     icon: "gift",
     title: "Clubhouse Christmas party",
-    start: "2026-12-28T19:00",
+    start: "2026-12-28T18:00",
     end: "2026-12-28T22:00",
     chosenDate: "2026-12-28",
-    place: "17051 N Blackmore Ln, Nampa",
-    summary: "A Christmas party at the clubhouse, with the pool and hot tub as an option at the end of the night.",
+    place: "Asher Apartments clubhouse, 17051 N Blackmore Ln, Nampa",
+    summary: "Games, a white elephant exchange, an ugly sweater vote and the hot tub. Park anywhere up front without a roof or number.",
     agenda: [
-      "7:00 PM: Party starts. Please be on time",
-      "End of the night: Pool and hot tub (optional)",
-      "10:00 PM: Everyone out of the clubhouse",
-      "10:30 PM: Cleanup done",
-      "After: Maybe a smaller hangout back at the apartment, if people are up for it"
+      "6:00 PM: Snacks, cocoa and icebreaker bingo",
+      "7:00 PM: Team games",
+      "7:40 PM: Group photo and ugly sweater vote",
+      "7:50 PM: White elephant",
+      "8:30 PM: Hang out, hot tub, Jackbox, pool table",
+      "10:00 PM: Wrap up"
     ],
     poll: {
       question: "Sign up to bring drinks or snacks",
@@ -82,11 +83,12 @@ window.EVENTS = [
       ]
     },
     bring: [
-      "A white elephant gift (under $15)",
-      "Drinks or snacks to share (sign up above)",
+      "A wrapped white elephant gift with no name on it. Something funny, weird or good from home is perfect, $15 max if you buy one",
+      "The snack or drink you signed up for",
+      "An ugly sweater (optional). There's a prize!",
       "A swimsuit if you want to use the hot tub (optional)"
     ],
-    note: "We have to be out by 10:00 PM and done cleaning by 10:30 PM. Please come on time so the night does not get cut short.",
+    note: "No gift? Come anyway, there will be extras. Feel free to invite others, just send a text first. We have to be out by 10:00 PM, so please come on time.",
     host: "",
     minGuests: 0,
     decideBy: "",
