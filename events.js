@@ -92,7 +92,7 @@ window.EVENTS = [
     host: "",
     minGuests: 0,
     decideBy: "",
-    status: "",
+    status: "done",
     message: ""
   },
   {
