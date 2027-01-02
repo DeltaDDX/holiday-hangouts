@@ -101,7 +101,7 @@ window.EVENTS = [
     title: "Hands-on dinner + anime night",
     badge: "Tentative",
     date: "2027-01-02",
-    timeText: "TBD",
+    timeText: "7:00 PM",
     place: "Location sent by text",
     summary: "Make dinner together, then start a new anime.",
     agenda: ["Cook together", "Eat", "Start the winning anime"],
