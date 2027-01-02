@@ -99,7 +99,6 @@ window.EVENTS = [
     id: "dinner-anime-night",
     icon: "ramen",
     title: "Hands-on dinner + anime night",
-    badge: "Tentative",
     date: "2027-01-02",
     timeText: "7:00 PM",
     place: "Location sent by text",
