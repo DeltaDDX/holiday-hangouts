@@ -117,22 +117,6 @@ window.EVENTS = [
     message: ""
   },
   {
-    id: "game-tourney",
-    icon: "game",
-    title: "Ultimate Chicken Horse + Smash Bros tourney",
-    badge: "Tentative",
-    start: "2027-01-04T18:00",
-    end: "2027-01-04T22:00",
-    place: "Location sent by text",
-    summary: "A tournament night: Ultimate Chicken Horse and Smash Bros.",
-    agenda: ["6:00 PM: Start", "10:00 PM: Wrap up"],
-    host: "",
-    minGuests: 0,
-    decideBy: "",
-    status: "",
-    message: ""
-  },
-  {
     id: "movie-marathon",
     icon: "film",
     title: "Movie marathon",
@@ -156,6 +140,22 @@ window.EVENTS = [
     message: ""
   }
   // Dropped for now. Remove the "//" marks to bring it back.
+  // {
+  //   id: "game-tourney",
+  //   icon: "game",
+  //   title: "Ultimate Chicken Horse + Smash Bros tourney",
+  //   badge: "Tentative",
+  //   start: "2027-01-04T18:00",
+  //   end: "2027-01-04T22:00",
+  //   place: "Location sent by text",
+  //   summary: "A tournament night: Ultimate Chicken Horse and Smash Bros.",
+  //   agenda: ["6:00 PM: Start", "10:00 PM: Wrap up"],
+  //   host: "",
+  //   minGuests: 0,
+  //   decideBy: "",
+  //   status: "",
+  //   message: ""
+  // },
   // {
   //   id: "kirkham-hot-springs",
   //   icon: "spring",
