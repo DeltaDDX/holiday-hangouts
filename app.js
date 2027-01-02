@@ -586,6 +586,7 @@
     const details = [
       eventDetail("summary", "Summary", ev.summary),
       eventDetail("agenda", "Agenda", ev.agenda),
+      eventDetail("menu", "Menu", ev.menu),
       eventDetail("bring", "Bring", ev.bring),
       eventDetail("note", "Host note", ev.note)
     ].filter(Boolean);

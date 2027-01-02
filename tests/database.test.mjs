@@ -122,6 +122,7 @@ test('the real event list has unique IDs and valid dates', async () => {
       if (ev[field] !== undefined) assert.equal(typeof ev[field], 'string');
     }
     if (ev.agenda !== undefined) assert.ok(Array.isArray(ev.agenda) && ev.agenda.every((item) => typeof item === 'string'));
+    if (ev.menu !== undefined) assert.ok(Array.isArray(ev.menu) && ev.menu.every((item) => typeof item === 'string'));
     if (ev.bring !== undefined && typeof ev.bring !== 'string') {
       assert.ok(Array.isArray(ev.bring) && ev.bring.every((item) => typeof item === 'string'));
     }

@@ -13,7 +13,7 @@
 //   An "in" from someone who voted only for other days then stops counting until they answer again.
 // - timeText: optional time shown when there is no start and end, such as "TBD"
 // - place, cost, summary, note: optional strings (empty or missing fields are hidden)
-// - agenda: optional array of strings
+// - agenda, menu: optional arrays of strings
 // - bring: optional string or array of strings
 // - poll: optional { question, options: [{ id, label }], signup }. With signup: true, counts say "signed up", not "votes".
 //
@@ -102,16 +102,14 @@ window.EVENTS = [
     date: "2027-01-02",
     timeText: "7:00 PM",
     place: "Location sent by text",
-    summary: "Make dinner together, then start a new anime.",
-    agenda: ["Cook together", "Eat", "Start the winning anime"],
-    poll: {
-      question: "Which anime do we start?",
-      options: [
-        { id: "oshi-no-ko", label: "Oshi No Ko" },
-        { id: "tokyo-ghoul", label: "Tokyo Ghoul" },
-        { id: "fate-strange-fake", label: "Fate/strange Fake" }
-      ]
-    },
+    summary: "Make dinner together, then start Oshi No Ko, the winner of the anime vote.",
+    agenda: ["7:00 PM: Cook together", "Eat", "Start Oshi No Ko"],
+    menu: [
+      "Japanese chicken curry over rice, with green onions, shredded cheese and corn",
+      "Star onigiri: tuna mayo, salmon or furikake",
+      "Star sugar cookies to frost",
+      "Sparkling Ice"
+    ],
     host: "",
     minGuests: 0,
     decideBy: "",

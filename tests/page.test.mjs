@@ -485,8 +485,8 @@ test('removed choices and dates do not count, and toggling drops stale days', as
 
 test('event details render as text and empty details and cancelled polls stay hidden', async (t) => {
   const app = await site(t, [
-    { ...pollEvents[0], summary: 'Meet <img> outside', agenda: ['Warm up', 'Watch <em>together</em>'], bring: ['Snacks', '<b>Water</b>'], note: '  Keep <b>this</b>!  ' },
-    { ...pollEvents[1], status: 'cancelled', summary: ' ', agenda: [' '], bring: '', note: '' },
+    { ...pollEvents[0], summary: 'Meet <img> outside', agenda: ['Warm up', 'Watch <em>together</em>'], bring: ['Snacks', '<b>Water</b>'], menu: ['Curry', '<i>Tea</i>'], note: '  Keep <b>this</b>!  ' },
+    { ...pollEvents[1], status: 'cancelled', summary: ' ', agenda: [' '], bring: '', menu: [' '], note: '' },
     { ...events[0], id: 'extra', bring: 'Bring <b>boots</b>' },
   ]);
   const p = await page(t, browser, app);
@@ -494,10 +494,11 @@ test('event details render as text and empty details and cancelled polls stay hi
   assert.equal(await p.getByText('Meet <img> outside', { exact: true }).isVisible(), true);
   assert.deepEqual(await p.locator('.event-agenda li').allTextContents(), ['Warm up', 'Watch <em>together</em>']);
   assert.deepEqual(await p.locator('.event-bring li').allTextContents(), ['Snacks', '<b>Water</b>']);
+  assert.deepEqual(await p.locator('.event-menu li').allTextContents(), ['Curry', '<i>Tea</i>']);
   assert.equal(await p.locator('.event-note p').textContent(), '  Keep <b>this</b>!  ');
   assert.equal(await p.getByRole('heading', { name: poll.question }).isVisible(), true);
   await p.goto(app.url + '/#hike');
-  assert.equal(await p.locator('.event-summary, .event-agenda, .event-bring, .event-note').count(), 0);
+  assert.equal(await p.locator('.event-summary, .event-agenda, .event-bring, .event-menu, .event-note').count(), 0);
   assert.equal(await p.getByRole('heading', { name: poll.question }).isVisible(), false);
   await p.goto(app.url + '/#extra');
   assert.equal(await p.locator('.event-bring p').textContent(), 'Bring <b>boots</b>');
