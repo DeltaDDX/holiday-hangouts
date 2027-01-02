@@ -136,23 +136,6 @@ window.EVENTS = [
     message: ""
   },
   {
-    id: "kirkham-hot-springs",
-    icon: "spring",
-    title: "Kirkham Hot Springs day trip",
-    badge: "Tentative",
-    date: "2027-01-06",
-    timeText: "Leaving about 9:00 AM",
-    place: "Near Lowman",
-    summary: "A day trip to the hot springs near Lowman.",
-    agenda: ["About 9:00 AM: Leave"],
-    note: "Depends on weather, roads and winter access. Bring a swimsuit, towel, water and warm layers.",
-    host: "",
-    minGuests: 0,
-    decideBy: "",
-    status: "",
-    message: ""
-  },
-  {
     id: "movie-marathon",
     icon: "film",
     title: "Movie marathon",
@@ -176,6 +159,23 @@ window.EVENTS = [
     message: ""
   }
   // Dropped for now. Remove the "//" marks to bring it back.
+  // {
+  //   id: "kirkham-hot-springs",
+  //   icon: "spring",
+  //   title: "Kirkham Hot Springs day trip",
+  //   badge: "Tentative",
+  //   date: "2027-01-06",
+  //   timeText: "Leaving about 9:00 AM",
+  //   place: "Near Lowman",
+  //   summary: "A day trip to the hot springs near Lowman.",
+  //   agenda: ["About 9:00 AM: Leave"],
+  //   note: "Depends on weather, roads and winter access. Bring a swimsuit, towel, water and warm layers.",
+  //   host: "",
+  //   minGuests: 0,
+  //   decideBy: "",
+  //   status: "",
+  //   message: ""
+  // },
   // {
   //   id: "new-years-eve",
   //   icon: "firework",
